@@ -19,7 +19,5 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 
-# Local test credentials
+
 backend/n.text
-# Empty root requirements file
-/requirements.txt

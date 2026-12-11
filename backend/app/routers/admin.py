@@ -1,3 +1,4 @@
+
 import logging
 
 from uuid import UUID
@@ -7,7 +8,6 @@ from pydantic import BaseModel, Field
 
 from app.core.config import DEVELOPMENT_MODE
 from app.core.security import require_admin, get_admin_supabase
-from supabase_client import supabase
 
 logger = logging.getLogger(__name__)
 
@@ -28,15 +28,13 @@ router = APIRouter(
 )
 
 
-
-
 @router.get("/dashboard")
 def get_admin_dashboard(
     admin=Depends(require_admin),
     admin_db=Depends(get_admin_supabase)
 ):
     try:
-        # Get registered users, excluding administrators.
+        # Count customer accounts only, excluding administrators.
         response = (
             admin_db.table("profiles")
             .select("id, role, kyc_status")
@@ -47,6 +45,7 @@ def get_admin_dashboard(
         users = response.data or []
 
         total_users = len(users)
+
         verified_users = sum(
             1 for user in users
             if user.get("kyc_status") == "verified"
@@ -74,17 +73,24 @@ def get_admin_dashboard(
 
             offset += page_size
 
-        # Keep totals separate for each currency.
+        # Keep payment totals separate for each currency.
         salary_totals = {}
 
         for payment in payments:
-            currency = payment["currency"]
+            currency = payment.get("currency") or "NGN"
+
             salary_totals.setdefault(
                 currency,
-                {"currency": currency, "amount_minor": 0, "payment_count": 0}
+                {
+                    "currency": currency,
+                    "amount_minor": 0,
+                    "payment_count": 0
+                }
             )
 
-            salary_totals[currency]["amount_minor"] += payment["amount_minor"]
+            salary_totals[currency]["amount_minor"] += (
+                payment.get("amount_minor") or 0
+            )
             salary_totals[currency]["payment_count"] += 1
 
         return {
@@ -103,7 +109,6 @@ def get_admin_dashboard(
         )
 
 
-
 @router.get("/users")
 def get_admin_users(
     search: str | None = Query(default=None, max_length=100),
@@ -119,16 +124,20 @@ def get_admin_users(
         if search and search.strip():
             term = search.strip()
 
+            # Search names, but return customers only.
             name_response = (
                 admin_db.table("profiles")
                 .select(columns)
+                .eq("role", "user")
                 .ilike("full_name", f"%{term}%")
                 .execute()
             )
 
+            # Search phone numbers, but return customers only.
             phone_response = (
                 admin_db.table("profiles")
                 .select(columns)
+                .eq("role", "user")
                 .ilike("phone", f"%{term}%")
                 .execute()
             )
@@ -143,6 +152,7 @@ def get_admin_users(
                 users_by_id[user["id"]] = user
 
             users = list(users_by_id.values())
+
             users.sort(
                 key=lambda user: user.get("created_at") or "",
                 reverse=True
@@ -152,6 +162,7 @@ def get_admin_users(
             response = (
                 admin_db.table("profiles")
                 .select(columns)
+                .eq("role", "user")
                 .order("created_at", desc=True)
                 .execute()
             )
@@ -171,19 +182,19 @@ def get_admin_users(
         )
 
 
-
 @router.get("/users/{user_id}")
 def get_admin_user_details(
     user_id: str,
     admin=Depends(require_admin),
     admin_db=Depends(get_admin_supabase)
 ):
-    """Allow administrators to inspect an individual user's account."""
+    """Allow administrators to inspect an individual customer account."""
     try:
         profile_response = (
             admin_db.table("profiles")
             .select("*")
             .eq("id", user_id)
+            .eq("role", "user")
             .limit(1)
             .execute()
         )
@@ -252,7 +263,10 @@ def get_admin_split_runs(
         runs = runs_response.data or []
 
         if not runs:
-            return {"count": 0, "runs": []}
+            return {
+                "count": 0,
+                "runs": []
+            }
 
         run_ids = [run["id"] for run in runs]
 
@@ -269,10 +283,15 @@ def get_admin_split_runs(
 
         for allocation in allocations_response.data or []:
             run_id = allocation["split_run_id"]
-            allocations_by_run.setdefault(run_id, []).append(allocation)
+
+            allocations_by_run.setdefault(
+                run_id, []
+            ).append(allocation)
 
         for run in runs:
-            run["allocations"] = allocations_by_run.get(run["id"], [])
+            run["allocations"] = allocations_by_run.get(
+                run["id"], []
+            )
 
         return {
             "count": len(runs),
@@ -289,6 +308,75 @@ def get_admin_split_runs(
             detail="Could not retrieve split runs."
         )
 
+
+@router.get("/salary-payments")
+def get_admin_salary_payments(
+    limit: int = 10,
+    admin=Depends(require_admin),
+    admin_db=Depends(get_admin_supabase)
+):
+    try:
+        if limit < 1 or limit > 100:
+            raise HTTPException(
+                status_code=422,
+                detail="Limit must be between 1 and 100."
+            )
+
+        # Return only the fields needed by the admin dashboard.
+        response = (
+            admin_db.table("salary_payments")
+            .select(
+                "id, user_id, reference, amount_minor, "
+                "currency, status, created_at"
+            )
+            .order("created_at", desc=True)
+            .limit(limit)
+            .execute()
+        )
+
+        payments = response.data or []
+
+        user_ids = list({
+            payment["user_id"]
+            for payment in payments
+            if payment.get("user_id")
+        })
+
+        profiles = {}
+
+        if user_ids:
+            profile_response = (
+                admin_db.table("profiles")
+                .select("id, full_name")
+                .eq("role", "user")
+                .in_("id", user_ids)
+                .execute()
+            )
+
+            profiles = {
+                profile["id"]: profile
+                for profile in profile_response.data or []
+            }
+
+        for payment in payments:
+            payment["user"] = profiles.get(
+                payment.get("user_id")
+            )
+
+        return {
+            "count": len(payments),
+            "payments": payments
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Admin salary payment retrieval failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Could not retrieve salary payments."
+        )
 
 
 @router.post("/demo-salary-payments")
@@ -349,7 +437,9 @@ def create_demo_salary_payment(
         payment_result = payment_response.data
 
         if not payment_result or not payment_result.get("success"):
-            raise RuntimeError("Demo salary payment could not be posted.")
+            raise RuntimeError(
+                "Demo salary payment could not be posted."
+            )
 
         # Execute the existing salary split engine.
         split_response = admin_db.rpc(
