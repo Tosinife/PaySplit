@@ -29,25 +29,11 @@ PAYSTACK_BASE_URL = os.getenv(
 )
 
 # Ninja Verification
-NINJA_ENVIRONMENT = os.getenv("NINJA_ENVIRONMENT", "sandbox").lower()
-
-if NINJA_ENVIRONMENT not in ("sandbox", "live"):
-    raise RuntimeError(
-        "NINJA_ENVIRONMENT must be either 'sandbox' or 'live'."
-    )
-
-NINJA_BASE_URL = (
-    "https://api.sandbox.ninja.boucloud.io"
-    if NINJA_ENVIRONMENT == "sandbox"
-    else "https://api.ninja.boucloud.io"
-)
-
+# Ninja Verification - Sandbox Only
+NINJA_ENVIRONMENT = "sandbox"
+NINJA_BASE_URL = "https://api.sandbox.ninja.boucloud.io"
 NINJA_PUBLIC_KEY = os.getenv("NINJA_PUBLIC_KEY")
 NINJA_SECRET_KEY = os.getenv("NINJA_SECRET_KEY")
-
-# These will be populated after we create the hosted KYC flow.
-NINJA_KYC_FLOW_ID = os.getenv("NINJA_KYC_FLOW_ID")
-NINJA_KYC_WEBHOOK_SECRET = os.getenv("NINJA_KYC_WEBHOOK_SECRET")
 
 # Development mode
 DEVELOPMENT_MODE = (

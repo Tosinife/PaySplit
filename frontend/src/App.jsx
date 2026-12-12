@@ -29,6 +29,7 @@ import AdminUsers from './pages/admin/AdminUsers'
 import Settings from './pages/Settings'
 import Register from './pages/Register'
 import VerifyEmail from './pages/VerifyEmail'
+import KYC from './pages/KYC'
 
 
 function RoleProtectedRoute({ allowedRole }) {
@@ -111,6 +112,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
+        
 
         {/* Administrator-only pages */}
         <Route element={<RoleProtectedRoute allowedRole="admin" />}>
@@ -130,6 +132,7 @@ function App() {
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/kyc" element={<KYC />} />
           </Route>
         </Route>
 

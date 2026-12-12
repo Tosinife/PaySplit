@@ -2,79 +2,48 @@
 import logging
 from datetime import datetime, timezone
 from typing import Literal
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
-from supabase_client import supabase
-from app.core.config import DEVELOPMENT_MODE
-from app.core.security import (
-    get_current_user,
-    require_admin,
-    get_admin_supabase,
-)
-from app.providers.development_verification import (
-    DevelopmentVerificationProvider,
-)
+from app.core.security import get_current_user, get_admin_supabase
+from app.providers.ninja_sandbox import NinjaSandboxProvider
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/kyc",
-    tags=["KYC Verification"]
+    tags=["KYC Verification"],
 )
 
-verification_provider = DevelopmentVerificationProvider()
 
 
-class DevelopmentKYCResult(BaseModel):
-    status: Literal[
-        "pending",
-        "in_progress",
-        "verified",
-        "rejected",
-        "expired",
-        "failed",
-    ]
-    liveness_status: Literal[
-        "pending",
-        "passed",
-        "failed",
-    ]
+
+class KYCRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id_type: Literal["nin", "bvn", "ndl", "passport"] = Field(alias="idType")
+    id_number: str = Field(alias="idNumber", min_length=5)
+    first_name: str = Field(alias="firstName", min_length=1)
+    last_name: str = Field(alias="lastName", min_length=1)
+    date_of_birth: str | None = Field(default=None, alias="dateOfBirth")
 
 
 @router.post("/start")
 def start_kyc(
+    data: KYCRequest,
     current_user=Depends(get_current_user),
-    admin_db=Depends(get_admin_supabase)
+    admin_db=Depends(get_admin_supabase),
 ):
-    if not DEVELOPMENT_MODE:
+    if data.id_type == "passport" and not data.date_of_birth:
         raise HTTPException(
-            status_code=503,
-            detail="No live KYC provider is configured."
+            status_code=422,
+            detail="Date of birth is required for passport verification.",
         )
 
     user_id = str(current_user.id)
 
     try:
-        existing = (
-            admin_db.table("kyc_verifications")
-            .select("*")
-            .eq("user_id", user_id)
-            .in_("status", ["pending", "in_progress"])
-            .order("created_at", desc=True)
-            .limit(1)
-            .execute()
-        )
-
-        if existing.data:
-            return {
-                "message": "You already have an active verification.",
-                "verification": existing.data[0],
-                "development_only": True,
-            }
-
         profile = (
             admin_db.table("profiles")
             .select("country_code")
@@ -86,25 +55,37 @@ def start_kyc(
         if not profile.data:
             raise HTTPException(
                 status_code=404,
-                detail="User profile not found."
+                detail="User profile not found.",
             )
 
-        country_code = profile.data[0]["country_code"]
+        country_code = profile.data[0].get("country_code")
+        ninja_provider = NinjaSandboxProvider()
 
-        result = verification_provider.start_verification(
-            user_id=user_id,
-            email=current_user.email,
-            country_code=country_code,
+        result = ninja_provider.verify_identity(
+            id_type=data.id_type,
+            id_number=data.id_number.strip(),
+            first_name=data.first_name.strip(),
+            last_name=data.last_name.strip(),
+            date_of_birth=data.date_of_birth,
         )
+
+        if not result.get("found", False):
+            status = "rejected"
+        elif result.get("recommendation") == "accept" or result.get("verified") is True:
+            status = "verified"
+        elif result.get("recommendation") == "reject":
+            status = "rejected"
+        else:
+            status = "pending"
 
         now = datetime.now(timezone.utc).isoformat()
 
         record = {
             "user_id": user_id,
-            "provider": "development",
-            "provider_reference": result["provider_reference"],
+            "provider": "ninja_sandbox",
+            "provider_reference": result.get("reference") or f"ninja_{user_id}_{int(datetime.now(timezone.utc).timestamp())}",
             "country_code": country_code,
-            "status": "pending",
+            "status": status,
             "liveness_status": "pending",
             "created_at": now,
             "updated_at": now,
@@ -117,36 +98,51 @@ def start_kyc(
         )
 
         if not saved.data:
-            raise RuntimeError("Verification record was not saved.")
+            raise RuntimeError("Could not save the KYC verification record.")
 
-        (
-            admin_db.table("profiles")
-            .update({"kyc_status": "pending"})
-            .eq("id", user_id)
-            .execute()
-        )
+        admin_db.table("profiles").update({
+            "kyc_status": status,
+            "updated_at": now,
+        }).eq("id", user_id).execute()
 
         return {
-            "message": result["message"],
+            "message": "Identity verification completed.",
             "verification": saved.data[0],
-            "development_only": True,
+            "result": {
+                "found": result.get("found"),
+                "verified": result.get("verified"),
+                "score": result.get("score"),
+                "recommendation": result.get("recommendation"),
+                "mismatches": result.get("mismatches"),
+            },
+            "provider": "ninja_sandbox",
+            "environment": "sandbox",
         }
 
     except HTTPException:
         raise
-    except Exception:
-        logger.exception("KYC start failed")
+    except RuntimeError as exc:
+        logger.exception("Ninja Sandbox verification failed.")
+        raise HTTPException(
+            status_code=502,
+            detail="Ninja Sandbox could not complete identity verification.",
+        ) from exc
+    except Exception as exc:
+        logger.exception("KYC start failed.")
         raise HTTPException(
             status_code=500,
-            detail="Could not start identity verification."
-        )
+            detail="Could not save identity verification.",
+        ) from exc
 
 
 @router.get("/status")
-def get_kyc_status(current_user=Depends(get_current_user)):
+def get_kyc_status(
+    current_user=Depends(get_current_user),
+    admin_db=Depends(get_admin_supabase),
+):
     try:
         response = (
-            supabase.table("kyc_verifications")
+            admin_db.table("kyc_verifications")
             .select("*")
             .eq("user_id", str(current_user.id))
             .order("created_at", desc=True)
@@ -162,99 +158,13 @@ def get_kyc_status(current_user=Depends(get_current_user)):
 
         return {
             "verification": response.data[0],
-            "development_only": (
-                response.data[0]["provider"] == "development"
-            ),
+            "provider": response.data[0].get("provider"),
+            "environment": "sandbox",
         }
 
-    except Exception:
-        logger.exception("KYC status retrieval failed")
+    except Exception as exc:
+        logger.exception("KYC status retrieval failed.")
         raise HTTPException(
             status_code=500,
-            detail="Could not retrieve verification status."
-        )
-
-
-@router.post("/development/{verification_id}/result")
-def set_development_kyc_result(
-    verification_id: UUID,
-    data: DevelopmentKYCResult,
-    admin=Depends(require_admin),
-    admin_db=Depends(get_admin_supabase),
-):
-    if not DEVELOPMENT_MODE:
-        raise HTTPException(
-            status_code=403,
-            detail="Development KYC simulation is disabled."
-        )
-
-    if data.status == "verified" and data.liveness_status != "passed":
-        raise HTTPException(
-            status_code=422,
-            detail="Identity can only be verified when liveness has passed."
-        )
-
-    try:
-        existing = (
-            admin_db.table("kyc_verifications")
-            .select("id, user_id, provider")
-            .eq("id", str(verification_id))
-            .limit(1)
-            .execute()
-        )
-
-        if not existing.data:
-            raise HTTPException(
-                status_code=404,
-                detail="KYC verification record not found."
-            )
-
-        record = existing.data[0]
-
-        if record["provider"] != "development":
-            raise HTTPException(
-                status_code=403,
-                detail="Only development verification records can be simulated."
-            )
-
-        now = datetime.now(timezone.utc).isoformat()
-
-        updated = (
-            admin_db.table("kyc_verifications")
-            .update({
-                "status": data.status,
-                "liveness_status": data.liveness_status,
-                "updated_at": now,
-            })
-            .eq("id", str(verification_id))
-            .execute()
-        )
-
-        profile_status = (
-            "rejected" if data.status == "failed"
-            else data.status
-        )
-
-        if data.status == "verified":
-            profile_status = "verified"
-
-        admin_db.table("profiles").update({
-            "kyc_status": profile_status,
-            "updated_at": now,
-        }).eq("id", record["user_id"]).execute()
-
-        return {
-            "message": "Development KYC result saved.",
-            "verification": updated.data[0],
-            "profile_kyc_status": profile_status,
-            "development_only": True,
-        }
-
-    except HTTPException:
-        raise
-    except Exception:
-        logger.exception("Development KYC result update failed")
-        raise HTTPException(
-            status_code=500,
-            detail="Could not update development KYC result."
-        )
+            detail="Could not retrieve verification status.",
+        ) from exc

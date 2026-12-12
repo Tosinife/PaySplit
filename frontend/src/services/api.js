@@ -190,3 +190,14 @@ export const deleteBeneficiary = (beneficiaryId) =>
   apiRequest(`/beneficiaries/${beneficiaryId}`, {
     method: 'DELETE',
   })
+
+
+
+export const getKYCStatus = () =>
+  apiRequest('/kyc/status')
+
+export const startKYC = (verificationData) =>
+  apiRequest('/kyc/start', {
+    method: 'POST',
+    body: JSON.stringify(verificationData),
+  })

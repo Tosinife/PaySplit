@@ -9,6 +9,7 @@ import {
   LogOut,
   X,
   CheckCircle2,
+  ShieldCheck,
 } from 'lucide-react'
 
 import { getCurrentUser, logoutUser } from '../services/api'
@@ -93,13 +94,14 @@ function Navbar() {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `flex h-full shrink-0 items-center border-b-2 px-3 text-sm transition-colors ${
+                `flex h-full shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm transition-colors ${
                   isActive
                     ? 'border-sky-600 font-semibold text-gray-900'
                     : 'border-transparent text-gray-500 hover:text-sky-600'
                 }`
               }
             >
+              {item.icon && <item.icon size={15} />}
               {item.name}
             </NavLink>
           ))}
@@ -249,13 +251,14 @@ function Navbar() {
             key={item.path}
             to={item.path}
             className={({ isActive }) =>
-              `shrink-0 border-b-2 px-3 py-3 text-xs font-medium ${
+              `flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-xs font-medium ${
                 isActive
                   ? 'border-sky-600 text-sky-700'
                   : 'border-transparent text-gray-500'
               }`
             }
           >
+            {item.icon && <item.icon size={14} />}
             {item.name}
           </NavLink>
         ))}
