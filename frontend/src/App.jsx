@@ -30,6 +30,10 @@ import Settings from './pages/Settings'
 import Register from './pages/Register'
 import VerifyEmail from './pages/VerifyEmail'
 import KYC from './pages/KYC'
+import AuthCallback from './pages/AuthCallback'
+
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 
 function RoleProtectedRoute({ allowedRole }) {
@@ -112,6 +116,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         
 
         {/* Administrator-only pages */}

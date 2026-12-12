@@ -21,6 +21,16 @@ if not SUPABASE_URL:
 if not SUPABASE_SECRET_KEY:
     raise RuntimeError("SUPABASE_SECRET_KEY is missing from backend/.env")
 
+FRONTEND_CALLBACK_URL = os.getenv(
+    "FRONTEND_CALLBACK_URL",
+    "http://localhost:5173/auth/callback"
+)
+
+PASSWORD_RESET_REDIRECT_URL = os.getenv(
+    "PASSWORD_RESET_REDIRECT_URL",
+    "http://localhost:5173/reset-password"
+)
+
 # Paystack
 PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY")
 PAYSTACK_BASE_URL = os.getenv(

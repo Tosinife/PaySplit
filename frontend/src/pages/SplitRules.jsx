@@ -47,6 +47,7 @@ export default function SplitRules() {
   const [editingRule, setEditingRule] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [filter, setFilter] = useState('all')
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   async function loadData() {
     setLoading(true)
@@ -246,23 +247,28 @@ export default function SplitRules() {
     }
   }
 
-  async function removeRule(rule) {
-    const confirmed = window.confirm(
-      `Delete the split rule for "${getDestinationName(rule)}"?`
-    )
+  function removeRule(rule) {
+    setDeleteTarget({
+      id: rule.id,
+      name: getDestinationName(rule),
+    })
+  }
 
-    if (!confirmed) return
+  async function confirmDeleteRule() {
+    if (!deleteTarget) return
 
     try {
       setError('')
 
-      await apiRequest(`/split-rules/${rule.id}`, {
+      await apiRequest(`/split-rules/${deleteTarget.id}`, {
         method: 'DELETE',
       })
 
+      setDeleteTarget(null)
       await loadData()
     } catch (err) {
       setError(err.message || 'Could not delete split rule.')
+      setDeleteTarget(null)
     }
   }
 
@@ -742,6 +748,49 @@ export default function SplitRules() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirmation dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[#172554]">
+                Delete split rule?
+              </h2>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                aria-label="Close confirmation"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <p className="text-sm leading-6 text-slate-600">
+              Are you sure you want to delete the split rule for{' '}
+              <strong>{deleteTarget.name}</strong>? This action cannot be undone.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteRule}
+                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+              >
+                Delete Rule
+              </button>
+            </div>
           </div>
         </div>
       )}

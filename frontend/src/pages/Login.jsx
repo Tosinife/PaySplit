@@ -117,6 +117,15 @@ function Login() {
                   className="w-full rounded-lg border border-gray-200 px-3 py-3 pr-11 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                 />
 
+                <div className="flex justify-end">
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm font-medium text-blue-600 hover:underline"
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setShowPassword((visible) => !visible)}

@@ -82,6 +82,49 @@ export async function apiRequest(endpoint, options = {}, retry = true) {
 
 export const getCurrentUser = () => apiRequest('/auth/me')
 
+export const updateCurrentUser = (profileData) =>
+  apiRequest('/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify(profileData),
+  })
+
+export const getNotificationPreferences = () =>
+  apiRequest('/auth/notification-preferences')
+
+export const updateNotificationPreferences = (preferences) =>
+  apiRequest('/auth/notification-preferences', {
+    method: 'PATCH',
+    body: JSON.stringify(preferences),
+  })
+
+// CHANGE PASSWORD
+export const changePassword = (currentPassword, newPassword) =>
+  apiRequest('/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  })
+
+export async function verifyEmailConfirmation(accessToken) {
+  const response = await fetch(`${API_URL}/auth/me`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok || !data.user_id) {
+    throw new Error(
+      data.detail || 'Email confirmation could not be verified. Please try again.'
+    )
+  }
+
+  return data
+}
+
 export async function loginUser(email, password) {
   const data = await apiRequest(
     '/auth/login',
@@ -112,8 +155,6 @@ export async function loginUser(email, password) {
   }
 }
 
-
-
 export async function registerUser(registrationData) {
   const response = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
@@ -134,20 +175,15 @@ export async function registerUser(registrationData) {
   return data
 }
 
-
-
-export const verifyEmail = (email, token) =>
-  apiRequest('/auth/verify-email', {
-    method: 'POST',
-    body: JSON.stringify({ email, token }),
-  }, false)
-
-export const resendVerificationCode = (email) =>
-  apiRequest('/auth/resend-code', {
-    method: 'POST',
-    body: JSON.stringify({ email }),
-  }, false)
-
+export const resendConfirmationEmail = (email) =>
+  apiRequest(
+    '/auth/resend-confirmation',
+    {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    },
+    false
+  )
 
 export const getWallets = () => apiRequest('/wallets/')
 export const getSalaryAccount = () => apiRequest('/salary-accounts/me')
@@ -191,8 +227,6 @@ export const deleteBeneficiary = (beneficiaryId) =>
     method: 'DELETE',
   })
 
-
-
 export const getKYCStatus = () =>
   apiRequest('/kyc/status')
 
@@ -201,3 +235,42 @@ export const startKYC = (verificationData) =>
     method: 'POST',
     body: JSON.stringify(verificationData),
   })
+
+export async function requestPasswordReset(email) {
+  const response = await fetch(`${API_URL}/auth/forgot-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.detail || 'Unable to request password reset.')
+  }
+
+  return data
+}
+
+export async function resetPassword(code, password) {
+  const response = await fetch(`${API_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      code,
+      password,
+    }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.detail || 'Unable to reset password.')
+  }
+
+  return data
+}

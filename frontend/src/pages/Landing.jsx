@@ -1,114 +1,73 @@
-
 import { Link } from 'react-router-dom'
-import { Apple, Play } from 'lucide-react'
 
 function Landing() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050708] text-white">
-
-      {/* Blue background glow from the Figma design */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_80%,#003d62_0%,#001c2c_30%,transparent_65%)]" />
-
-      {/* Navigation */}
-      <header className="relative z-10 flex h-16 items-center justify-between px-6 md:px-10">
+    <main className="min-h-screen overflow-hidden bg-[#f4f6f9] text-[#17191d]">
+      <header className="relative z-10 mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-6 md:px-12">
         <Link to="/" className="flex items-center gap-2">
-            <svg
-                width="23"
-                height="19"
-                viewBox="0 0 23 19"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-            >
-                <path
-                    d="M4 3.5C5 2 6.5 1 9 1H19L13 8H3C1 8 0 6 1.5 4.5L4 3.5Z"
-                    fill="#24B8F2"
-                />
-                <path
-                    d="M10 10H20L16 15C15 16.5 13.5 17.5 11 17.5H3L8 11.5C8.5 10.5 9 10 10 10Z"
-                    fill="#168BD5"
-                />
-            </svg>
-
-            <span className="text-sm font-semibold text-white">PaySplit</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#27a9e8] text-white">
+            <span className="text-lg font-bold">P</span>
+          </span>
+          <span className="text-sm font-semibold">Paysplit</span>
         </Link>
 
-        <nav className="hidden items-center gap-9 text-xs text-gray-300 md:flex">
-          <a href="#about" className="transition hover:text-sky-400">
-            About PaySplit
-          </a>
-          <a href="#blog" className="transition hover:text-sky-400">
-            Blog
-          </a>
-          <a href="#contact" className="transition hover:text-sky-400">
-            Contact
-          </a>
+        <nav className="hidden items-center gap-8 text-xs text-[#60636b] md:flex">
+          <a href="#home" className="text-[#17191d]">Home</a>
+          <a href="#company" className="transition hover:text-sky-600">Company</a>
+          <a href="#blog" className="transition hover:text-sky-600">Blog</a>
+          <a href="#pricing" className="transition hover:text-sky-600">Pricing</a>
+          <a href="#pages" className="transition hover:text-sky-600">Pages⌄</a>
         </nav>
 
-        <div className="flex items-center gap-5">
-          <Link
-            to="/login"
-            className="text-xs font-medium text-white hover:text-sky-400"
-          >
-            Login →
-          </Link>
-
-          <Link
-            to="/login"
-            className="rounded-lg bg-[#20b8f4] px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-500"
-          >
-            Get Started →
-          </Link>
-        </div>
+        <Link
+          to="/register"
+          className="rounded-lg bg-black px-5 py-3 text-[11px] font-semibold text-white transition hover:bg-[#222]"
+        >
+          Get Started →
+        </Link>
       </header>
 
-      {/* Hero */}
       <section
-        id="about"
-        className="relative z-10 grid min-h-[calc(100vh-64px)] items-center gap-8 px-6 pb-16 pt-12 md:grid-cols-[0.9fr_1.4fr] md:px-10 md:pt-0"
+        id="home"
+        className="relative flex flex-col items-center px-5 pt-16 text-center md:pt-20"
       >
-        <div className="relative z-20 max-w-[470px]">
-          <h1 className="text-[38px] font-medium leading-[0.98] tracking-[-1.5px] sm:text-5xl lg:text-[54px]">
-            We automate
+        <div className="pointer-events-none absolute inset-x-0 top-20 -z-0 mx-auto h-[420px] max-w-5xl bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.95)_0%,rgba(226,239,250,0.65)_48%,transparent_75%)]" />
+
+        <div className="relative z-10 max-w-4xl">
+          <h1 className="text-[42px] font-light leading-[0.98] tracking-[-2px] text-[#25272c] sm:text-5xl md:text-[64px] md:tracking-[-2.8px]">
+            Manage Your Finances
             <br />
-            salary partitions
-            <br />
-            that ignite
-            <br />
-            financial clarity.
+            Easier Than Ever
           </h1>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#"
-              className="flex items-center gap-2 rounded-full bg-black/80 px-4 py-2 text-white"
-            >
-              <Apple size={23} />
-              <span className="text-left text-[9px] leading-tight">
-                Download on the
-                <strong className="block text-sm">App Store</strong>
-              </span>
-            </a>
+          <p className="mx-auto mt-4 max-w-[540px] text-[11px] leading-[1.7] text-[#858992] md:text-xs">
+            Take control of your salary with smarter, simpler and more
+            convenient automated financial management.
+          </p>
 
-            <a
-              href="#"
-              className="flex items-center gap-2 rounded-full bg-black/80 px-4 py-2 text-white"
+          <div className="mt-7 flex items-center justify-center gap-7">
+            <Link
+              to="/register"
+              className="rounded-lg bg-black px-6 py-3 text-[11px] font-medium text-white transition hover:bg-[#222]"
             >
-              <Play size={21} fill="white" />
-              <span className="text-left text-[9px] leading-tight">
-                Download on the
-                <strong className="block text-sm">Google play</strong>
-              </span>
-            </a>
+              Get Started →
+            </Link>
+
+            <Link
+              to="/login"
+              className="text-[11px] font-medium text-[#292b30] transition hover:text-sky-600"
+            >
+              Login →
+            </Link>
           </div>
         </div>
 
-        {/* Original Figma laptop artwork will be inserted here */}
-        <div className="relative min-h-[300px] md:min-h-[470px]">
-          <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-xs text-slate-500">
-              Original PaySplit laptop artwork goes here
-            </p>
-          </div>
+        <div className="relative z-10 mt-10 w-full max-w-[1100px] md:mt-12">
+          <img
+            src="/images/paysplit-laptop-hero.png"
+            alt="PaySplit dashboard displayed on a laptop"
+            className="mx-auto block h-auto w-full object-contain"
+          />
         </div>
       </section>
     </main>

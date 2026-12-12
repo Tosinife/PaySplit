@@ -10,7 +10,6 @@ import {
   LoaderCircle,
   ArrowUpRight,
   ArrowDownLeft,
-  Eye,
   PiggyBank,
   Users,
   ChevronRight,
@@ -89,6 +88,7 @@ export default function Wallets() {
 
   const [search, setSearch] = useState('')
   const [activityFilter, setActivityFilter] = useState('all')
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   async function loadWallets() {
     try {
@@ -276,31 +276,43 @@ export default function Wallets() {
     }
   }
 
-  async function handleDeleteWallet(wallet) {
-    if (!window.confirm(`Delete "${wallet.name}"?`)) return
-
-    try {
-      setError('')
-      await deleteWallet(wallet.id)
-      setNotice('Wallet deleted successfully.')
-      await loadWallets()
-    } catch (err) {
-      setError(err.message || 'Could not delete wallet.')
-    }
+  function handleDeleteWallet(wallet) {
+    setDeleteTarget({
+      type: 'wallet',
+      id: wallet.id,
+      name: wallet.name,
+    })
   }
 
-  async function handleDeleteBeneficiary(beneficiary) {
-    const name = beneficiary.account_holder_name || 'this beneficiary'
+  function handleDeleteBeneficiary(beneficiary) {
+    setDeleteTarget({
+      type: 'beneficiary',
+      id: beneficiary.id,
+      name: beneficiary.account_holder_name || 'this beneficiary',
+    })
+  }
 
-    if (!window.confirm(`Delete ${name}?`)) return
+  async function confirmDelete() {
+    if (!deleteTarget) return
 
     try {
       setError('')
-      await deleteBeneficiary(beneficiary.id)
-      setNotice('Beneficiary deleted successfully.')
-      await loadBeneficiaries()
+      setNotice('')
+
+      if (deleteTarget.type === 'wallet') {
+        await deleteWallet(deleteTarget.id)
+        setNotice('Wallet deleted successfully.')
+        setDeleteTarget(null)
+        await loadWallets()
+      } else {
+        await deleteBeneficiary(deleteTarget.id)
+        setNotice('Beneficiary deleted successfully.')
+        setDeleteTarget(null)
+        await loadBeneficiaries()
+      }
     } catch (err) {
-      setError(err.message || 'Could not delete beneficiary.')
+      setError(err.message || 'Could not delete item.')
+      setDeleteTarget(null)
     }
   }
 
@@ -1022,6 +1034,49 @@ export default function Wallets() {
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirmation dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-950/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-gray-900">
+                Confirm deletion
+              </h2>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+                aria-label="Close confirmation"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <p className="text-sm leading-6 text-gray-600">
+              Are you sure you want to delete{' '}
+              <strong>{deleteTarget.name}</strong>? This action cannot be undone.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

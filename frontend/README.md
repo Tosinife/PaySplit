@@ -1,16 +1,34 @@
-# React + Vite
+﻿# PaySplit Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React frontend for PaySplit, built with React, Vite, Tailwind CSS, React Router, Axios, and Lucide React.
 
-Currently, two official plugins are available:
+## Requirements
+- Node.js
+- npm
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Installation
+Run `npm install` from this directory.
 
-## React Compiler
+## Environment
+Create `frontend/.env` with:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
 
-## Expanding the ESLint configuration
+## Development
+Run `npm run dev` to start the development server.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Frontend: http://localhost:5173
+
+## Production Build
+Run `npm run build` to create the production build.
+
+## Backend
+API: http://127.0.0.1:8000
+API documentation: http://127.0.0.1:8000/docs
+
+## Project Status
+The main frontend pages and navigation have been manually checked. The production build succeeds. Full authentication, live financial data integration, and end-to-end testing remain outstanding.
+
+See the main project README for overall project status and production-readiness requirements.

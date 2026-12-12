@@ -71,10 +71,13 @@ def start_kyc(
 
         if not result.get("found", False):
             status = "rejected"
-        elif result.get("recommendation") == "accept" or result.get("verified") is True:
-            status = "verified"
         elif result.get("recommendation") == "reject":
             status = "rejected"
+        elif (
+            result.get("recommendation") == "accept"
+            or result.get("verified") is True
+        ):
+            status = "in_progress"
         else:
             status = "pending"
 
