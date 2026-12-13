@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
   Plus,
@@ -291,26 +290,26 @@ export default function SplitRules() {
     )
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen bg-[#F7F7F7] px-4 py-7 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px]">
 
         {/* Heading */}
-        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-500">
+            <p className="mb-1.5 text-xs font-medium text-[#767676]">
               Automate how your salary is distributed
             </p>
-            <h1 className="text-2xl font-bold tracking-tight text-[#172554] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[#000000] sm:text-3xl">
               Split Rules
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-1.5 text-xs text-[#767676] sm:text-sm">
               Decide where your salary goes and set the order of allocation.
             </p>
           </div>
 
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2457D6] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0088FF] px-5 py-3 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(0,136,255,0.25)] transition hover:bg-[#007CE8] sm:text-sm"
           >
             <Plus size={18} />
             Create Split Rule
@@ -319,57 +318,67 @@ export default function SplitRules() {
 
         {/* Error */}
         {error && (
-          <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-[#FF3830]/25 bg-[#FF3830]/12 px-4 py-3 text-xs font-medium text-[#C9211A] sm:text-sm">
             <span>{error}</span>
-            <button onClick={() => setError('')} aria-label="Dismiss error">
+            <button
+              onClick={() => setError('')}
+              aria-label="Dismiss error"
+              className="rounded-lg p-1 hover:bg-[#FF3830]/10"
+            >
               <X size={18} />
             </button>
           </div>
         )}
 
         {/* Summary */}
-        <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">Total rules</p>
-              <SlidersHorizontal className="text-blue-700" size={20} />
+              <p className="text-xs font-medium text-[#767676]">Total rules</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <SlidersHorizontal size={18} />
+              </span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-[#172554]">
+            <p className="mt-3 text-2xl font-bold text-[#000000]">
               {rules.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">Active rules</p>
-              <CheckCircle2 className="text-emerald-600" size={20} />
+              <p className="text-xs font-medium text-[#767676]">Active rules</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#34C759]/12 text-[#238A3E]">
+                <CheckCircle2 size={18} />
+              </span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-[#172554]">
+            <p className="mt-3 text-2xl font-bold text-[#000000]">
               {activeRules.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">Paused rules</p>
-              <Pause className="text-amber-600" size={20} />
+              <p className="text-xs font-medium text-[#767676]">Paused rules</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF9638]/15 text-[#B55900]">
+                <Pause size={18} />
+              </span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-[#172554]">
+            <p className="mt-3 text-2xl font-bold text-[#000000]">
               {pausedRules.length}
             </p>
           </div>
         </div>
 
         {/* Priority information */}
-        <div className="mb-7 flex flex-col gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:flex-row sm:items-center">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700">
-            <ArrowUpDown size={21} />
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[#0088FF]/20 bg-[#0088FF]/6 p-5 sm:flex-row sm:items-center">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#0088FF] shadow-xs">
+            <ArrowUpDown size={20} />
           </div>
           <div>
-            <h2 className="font-semibold text-[#172554]">
+            <h2 className="text-sm font-bold text-[#111827]">
               Rule execution priority
             </h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">
+            <p className="mt-1 text-xs leading-5 text-[#555555] sm:text-sm">
               Priority 1 is the highest. Rules are processed in ascending
               priority order. Each destination can have only one rule.
             </p>
@@ -377,26 +386,26 @@ export default function SplitRules() {
         </div>
 
         {/* Rules list */}
-        <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center">
+        <div className="overflow-hidden rounded-2xl border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#EFEFEF] px-6 py-5 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-lg font-bold text-[#172554]">
+              <h2 className="text-base font-bold text-[#111827] sm:text-lg">
                 Your allocation rules
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs text-[#767676] sm:text-sm">
                 Manage and arrange your salary destinations.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#EFEFEF] bg-[#F7F7F7] p-1">
               {['all', 'active', 'paused'].map((item) => (
                 <button
                   key={item}
                   onClick={() => setFilter(item)}
-                  className={`rounded-lg px-4 py-2 text-xs font-semibold capitalize transition ${
+                  className={`rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition ${
                     filter === item
-                      ? 'bg-[#2457D6] text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#0088FF] text-white shadow-xs'
+                      : 'text-[#767676] hover:text-[#111827]'
                   }`}
                 >
                   {item}
@@ -407,33 +416,33 @@ export default function SplitRules() {
 
           {loading ? (
             <div className="flex justify-center py-16">
-              <LoaderCircle className="animate-spin text-blue-700" size={30} />
+              <LoaderCircle className="animate-spin text-[#0088FF]" size={30} />
             </div>
           ) : visibleRules.length === 0 ? (
             <div className="px-6 py-16 text-center">
               <SlidersHorizontal
-                className="mx-auto mb-4 text-slate-400"
+                className="mx-auto mb-4 text-[#767676]/60"
                 size={40}
               />
-              <h3 className="font-semibold text-slate-900">
+              <h3 className="font-semibold text-[#111827]">
                 {filter === 'all'
                   ? 'No split rules yet'
                   : `No ${filter} rules`}
               </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#767676]">
                 Create a split rule to tell PaySplit how to allocate your salary.
               </p>
               {filter === 'all' && (
                 <button
                   onClick={openCreateModal}
-                  className="mt-5 rounded-xl bg-[#2457D6] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="mt-5 rounded-xl bg-[#0088FF] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#007CE8]"
                 >
                   Create your first rule
                 </button>
               )}
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#F5F5F5]">
               {visibleRules.map((rule) => {
                 const isWallet = rule.destination_type === 'wallet'
                 const destinationName = getDestinationName(rule)
@@ -441,34 +450,34 @@ export default function SplitRules() {
                 return (
                   <div
                     key={rule.id}
-                    className="flex flex-col gap-5 px-6 py-5 transition hover:bg-slate-50 lg:flex-row lg:items-center lg:justify-between"
+                    className="flex flex-col gap-5 px-6 py-5 transition hover:bg-[#FBFBFB] lg:flex-row lg:items-center lg:justify-between"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                        {isWallet ? <Wallet size={22} /> : <Users size={22} />}
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                        {isWallet ? <Wallet size={21} /> : <Users size={21} />}
                       </div>
 
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-semibold text-[#172554]">
+                          <h3 className="font-semibold text-[#111827]">
                             {destinationName}
                           </h3>
                           <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
                               rule.is_active
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-amber-50 text-amber-700'
+                                ? 'bg-[#34C759]/12 text-[#238A3E]'
+                                : 'bg-[#FF9638]/15 text-[#B55900]'
                             }`}
                           >
                             {rule.is_active ? 'Active' : 'Paused'}
                           </span>
                         </div>
 
-                        <p className="mt-1 text-xs capitalize text-slate-500">
+                        <p className="mt-1 text-xs capitalize text-[#767676]">
                           {rule.destination_type} destination
                         </p>
 
-                        <p className="mt-2 text-sm font-medium text-slate-700">
+                        <p className="mt-2 text-sm font-semibold text-[#111827]">
                           {rule.allocation_type === 'percentage'
                             ? `${rule.percentage}% of salary`
                             : `${money(rule.amount_minor)} fixed amount`}
@@ -477,9 +486,11 @@ export default function SplitRules() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
-                      <div className="rounded-xl bg-slate-50 px-4 py-3 text-center">
-                        <p className="text-xs text-slate-500">Priority</p>
-                        <p className="mt-1 text-lg font-bold text-[#2457D6]">
+                      <div className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] px-4 py-2.5 text-center">
+                        <p className="text-[11px] font-medium text-[#767676]">
+                          Priority
+                        </p>
+                        <p className="mt-0.5 text-lg font-bold text-[#0088FF]">
                           {rule.priority}
                         </p>
                       </div>
@@ -488,7 +499,7 @@ export default function SplitRules() {
                         <button
                           onClick={() => toggleRule(rule)}
                           title={rule.is_active ? 'Pause rule' : 'Resume rule'}
-                          className="rounded-lg p-2.5 text-slate-500 transition hover:bg-amber-50 hover:text-amber-700"
+                          className="rounded-lg p-2.5 text-[#555555] transition hover:bg-[#FF9638]/12 hover:text-[#B55900]"
                         >
                           {rule.is_active ? <Pause size={18} /> : <Play size={18} />}
                         </button>
@@ -496,7 +507,7 @@ export default function SplitRules() {
                         <button
                           onClick={() => openEditModal(rule)}
                           title="Edit rule"
-                          className="rounded-lg p-2.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"
+                          className="rounded-lg p-2.5 text-[#555555] transition hover:bg-[#0088FF]/10 hover:text-[#0088FF]"
                         >
                           <Pencil size={18} />
                         </button>
@@ -504,7 +515,7 @@ export default function SplitRules() {
                         <button
                           onClick={() => removeRule(rule)}
                           title="Delete rule"
-                          className="rounded-lg p-2.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg p-2.5 text-[#555555] transition hover:bg-[#FF3830]/10 hover:text-[#C9211A]"
                         >
                           <Trash2 size={18} />
                         </button>
@@ -518,14 +529,14 @@ export default function SplitRules() {
         </div>
 
         {activeRules.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">
+          <div className="mt-6 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <p className="text-xs font-medium text-[#767676]">
               Total of active fixed-amount rules
             </p>
-            <p className="mt-2 text-xl font-bold text-[#172554]">
+            <p className="mt-1.5 text-xl font-bold text-[#0088FF]">
               {money(fixedTotal)}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#767676]">
               Percentage rules are calculated separately from the original salary amount.
             </p>
           </div>
@@ -534,21 +545,21 @@ export default function SplitRules() {
 
       {/* Create / Edit modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
-          <div className="my-6 w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-6 w-full max-w-xl rounded-2xl border border-[#EFEFEF] bg-white p-6 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+            <div className="mb-6 flex items-center justify-between border-b border-[#EFEFEF] pb-4">
               <div>
-                <h2 className="text-xl font-bold text-[#172554]">
+                <h2 className="text-xl font-bold text-[#000000]">
                   {editingRule ? 'Edit Split Rule' : 'Create Split Rule'}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-xs text-[#767676] sm:text-sm">
                   Configure where and how much your salary should go.
                 </p>
               </div>
               <button
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-2 text-[#767676] transition hover:bg-[#F7F7F7] hover:text-[#111827]"
               >
                 <X size={20} />
               </button>
@@ -556,7 +567,7 @@ export default function SplitRules() {
 
             <form onSubmit={handleSave} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#414141]">
                   Destination
                 </label>
                 <select
@@ -565,7 +576,7 @@ export default function SplitRules() {
                   onChange={(event) =>
                     setForm({ ...form, destination: event.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-600"
+                  className="w-full rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] px-4 py-3 text-sm text-[#111827] outline-none transition focus:border-[#0088FF] focus:bg-white focus:ring-2 focus:ring-[#0088FF]/15"
                 >
                   <option value="">Select a destination</option>
 
@@ -597,14 +608,14 @@ export default function SplitRules() {
                 </select>
 
                 {wallets.length === 0 && beneficiaries.length === 0 && (
-                  <p className="mt-2 text-xs text-amber-700">
+                  <p className="mt-2 text-xs font-medium text-[#B55900]">
                     Add a wallet or beneficiary before creating a rule.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#414141]">
                   Allocation method
                 </label>
 
@@ -620,12 +631,12 @@ export default function SplitRules() {
                     }
                     className={`rounded-xl border p-4 text-left transition ${
                       form.allocationType === 'fixed'
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        ? 'border-[#0088FF] bg-[#0088FF]/8 text-[#0088FF]'
+                        : 'border-[#EFEFEF] bg-[#FBFBFB] text-[#555555] hover:bg-[#F7F7F7]'
                     }`}
                   >
-                    <p className="font-semibold">Fixed amount</p>
-                    <p className="mt-1 text-xs opacity-75">
+                    <p className="text-sm font-semibold">Fixed amount</p>
+                    <p className="mt-1 text-xs opacity-80">
                       Set an exact amount in naira.
                     </p>
                   </button>
@@ -641,12 +652,12 @@ export default function SplitRules() {
                     }
                     className={`rounded-xl border p-4 text-left transition ${
                       form.allocationType === 'percentage'
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        ? 'border-[#0088FF] bg-[#0088FF]/8 text-[#0088FF]'
+                        : 'border-[#EFEFEF] bg-[#FBFBFB] text-[#555555] hover:bg-[#F7F7F7]'
                     }`}
                   >
-                    <p className="font-semibold">Percentage</p>
-                    <p className="mt-1 text-xs opacity-75">
+                    <p className="text-sm font-semibold">Percentage</p>
+                    <p className="mt-1 text-xs opacity-80">
                       Set a percentage of salary.
                     </p>
                   </button>
@@ -654,7 +665,7 @@ export default function SplitRules() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#414141]">
                   {form.allocationType === 'fixed'
                     ? 'Allocation amount (₦)'
                     : 'Allocation percentage (%)'}
@@ -674,16 +685,16 @@ export default function SplitRules() {
                       ? 'e.g. 25000'
                       : 'e.g. 20'
                   }
-                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] px-4 py-3 text-sm text-[#111827] outline-none transition placeholder:text-[#767676] focus:border-[#0088FF] focus:bg-white focus:ring-2 focus:ring-[#0088FF]/15"
                 />
               </div>
 
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <label className="text-sm font-medium text-slate-700">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-[#414141]">
                     Rule priority
                   </label>
-                  <span className="rounded-lg bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">
+                  <span className="rounded-lg bg-[#0088FF]/10 px-3 py-1 text-xs font-bold text-[#0088FF]">
                     Priority {form.priority}
                   </span>
                 </div>
@@ -700,17 +711,17 @@ export default function SplitRules() {
                       priority: Number(event.target.value),
                     })
                   }
-                  className="w-full cursor-pointer accent-[#2457D6]"
+                  className="w-full cursor-pointer accent-[#0088FF]"
                 />
 
-                <div className="mt-2 flex justify-between text-xs text-slate-400">
+                <div className="mt-2 flex justify-between text-xs text-[#767676]">
                   <span>1 — Highest</span>
                   <span>10 — Lowest</span>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-                <p className="font-semibold text-slate-800">
+              <div className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-4 text-xs text-[#555555] sm:text-sm">
+                <p className="font-semibold text-[#111827]">
                   Review your rule
                 </p>
                 <p className="mt-2">
@@ -728,7 +739,7 @@ export default function SplitRules() {
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-[#EFEFEF] bg-white px-5 py-3 text-xs font-semibold text-[#555555] transition hover:bg-[#F7F7F7] sm:text-sm"
                 >
                   Cancel
                 </button>
@@ -739,7 +750,7 @@ export default function SplitRules() {
                     saving ||
                     (wallets.length === 0 && beneficiaries.length === 0)
                   }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2457D6] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0088FF] px-5 py-3 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(0,136,255,0.25)] transition hover:bg-[#007CE8] disabled:opacity-60 sm:text-sm"
                 >
                   {saving && (
                     <LoaderCircle size={16} className="animate-spin" />
@@ -754,39 +765,39 @@ export default function SplitRules() {
 
       {/* Delete confirmation dialog */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#EFEFEF] bg-white p-6 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#172554]">
+              <h2 className="text-lg font-bold text-[#000000]">
                 Delete split rule?
               </h2>
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-2 text-[#767676] transition hover:bg-[#F7F7F7] hover:text-[#111827]"
                 aria-label="Close confirmation"
               >
                 <X size={19} />
               </button>
             </div>
 
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-xs leading-6 text-[#767676] sm:text-sm">
               Are you sure you want to delete the split rule for{' '}
-              <strong>{deleteTarget.name}</strong>? This action cannot be undone.
+              <strong className="text-[#111827]">{deleteTarget.name}</strong>? This action cannot be undone.
             </p>
 
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-[#EFEFEF] bg-white px-5 py-2.5 text-xs font-semibold text-[#555555] transition hover:bg-[#F7F7F7]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteRule}
-                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                className="rounded-xl bg-[#FF3830] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#C9211A]"
               >
                 Delete Rule
               </button>

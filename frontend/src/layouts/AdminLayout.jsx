@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom'
 import {
@@ -14,6 +13,7 @@ import {
   X,
   UserCircle,
 } from 'lucide-react'
+import { PaysplitLogo } from '../components/PaysplitLogo'
 
 const navigation = [
   {
@@ -43,9 +43,9 @@ function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-5 px-5 sm:px-7 lg:px-10">
+    <div className="min-h-screen bg-[#F7F7F7] text-[#111827]">
+      <header className="sticky top-0 z-40 border-b border-[#EFEFEF] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
           {/* Logo */}
           <Link
@@ -53,35 +53,33 @@ function AdminLayout() {
             className="flex shrink-0 items-center gap-2.5"
             onClick={() => setMenuOpen(false)}
           >
-            <div className="relative h-5 w-5 rounded-md bg-sky-600">
-              <div className="absolute left-2 top-0 h-5 w-1 rotate-45 bg-white" />
-            </div>
+            <PaysplitLogo className="h-7 w-7 text-[#0088FF]" slashColor="#FFFFFF" />
 
-            <span className="text-xl font-bold tracking-tight text-[#172554]">
+            <span className="text-lg font-bold tracking-tight text-[#000000]">
               PaySplit
             </span>
           </Link>
 
           {/* Desktop navigation */}
-          <nav className="hidden h-full items-center gap-8 md:flex">
+          <nav className="hidden h-full items-center gap-6 md:flex lg:gap-8">
             {navigation.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
                 end={item.end}
                 className={({ isActive }) =>
-                  `relative flex h-full items-center text-sm font-medium transition ${
+                  `relative flex h-full items-center text-xs font-medium transition-colors lg:text-sm ${
                     isActive
-                      ? 'text-[#172554]'
-                      : 'text-slate-500 hover:text-[#172554]'
+                      ? 'font-semibold text-[#000000]'
+                      : 'text-[#767676] hover:text-[#111827]'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    {item.name}
+                    <span>{item.name}</span>
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-t-full bg-[#172554]" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-t-full bg-[#0088FF]" />
                     )}
                   </>
                 )}
@@ -90,31 +88,31 @@ function AdminLayout() {
 
             <span
               title="Admin settings page coming next"
-              className="flex h-full cursor-not-allowed items-center gap-2 text-sm font-medium text-slate-300"
+              className="flex h-full cursor-not-allowed items-center gap-1.5 text-xs font-medium text-[#767676]/50 lg:text-sm"
             >
-              <Settings size={16} />
-              Settings
+              <Settings size={15} />
+              <span>Settings</span>
             </span>
           </nav>
 
           {/* Header actions */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               title="Search is not available yet"
               disabled
-              className="hidden rounded-full p-2 text-slate-400 sm:block"
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#FBFBFB] text-[#767676]/50 sm:flex"
             >
-              <Search size={19} />
+              <Search size={16} />
             </button>
 
             <button
               type="button"
               title="Notifications are not available yet"
               disabled
-              className="relative hidden rounded-full p-2 text-slate-400 sm:block"
+              className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#FBFBFB] text-[#767676]/50 sm:flex"
             >
-              <Bell size={19} />
+              <Bell size={16} />
             </button>
 
             {/* Profile menu */}
@@ -123,24 +121,24 @@ function AdminLayout() {
                 type="button"
                 onClick={() => setProfileOpen((open) => !open)}
                 aria-expanded={profileOpen}
-                className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-3 transition hover:bg-slate-50"
+                className="flex items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#FBFBFB] py-1 pl-1.5 pr-2.5 transition hover:border-[#D4D4D8] hover:bg-[#F2F2F2]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-800">
-                  <ShieldCheck size={19} />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0088FF]/12 text-[#0088FF]">
+                  <ShieldCheck size={16} />
                 </span>
 
                 <span className="hidden text-left sm:block">
-                  <span className="block text-xs font-semibold text-slate-800">
+                  <span className="block text-xs font-semibold text-[#111827]">
                     Administrator
                   </span>
-                  <span className="block text-[10px] text-slate-500">
+                  <span className="block text-[10px] text-[#767676]">
                     Admin Portal
                   </span>
                 </span>
 
                 <ChevronDown
-                  size={15}
-                  className={`hidden text-slate-400 transition sm:block ${
+                  size={14}
+                  className={`hidden text-[#767676] transition-transform sm:block ${
                     profileOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -155,15 +153,15 @@ function AdminLayout() {
                     className="fixed inset-0 z-40 cursor-default"
                   />
 
-                  <div className="absolute right-0 top-full z-50 mt-3 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                    <div className="border-b border-slate-100 px-3 py-3">
-                      <div className="flex items-center gap-2">
-                        <UserCircle size={20} className="text-slate-500" />
+                  <div className="absolute right-0 top-12 z-50 w-60 rounded-2xl border border-[#EFEFEF] bg-white p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.1)]">
+                    <div className="border-b border-[#F2F2F2] pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <UserCircle size={20} className="text-[#0088FF]" />
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p className="text-sm font-bold text-[#000000]">
                             Administrator
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-[#767676]">
                             PaySplit Admin
                           </p>
                         </div>
@@ -173,10 +171,10 @@ function AdminLayout() {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#EFEFEF] px-3 py-2 text-xs font-semibold text-[#FF3830] transition hover:bg-[#FF3830]/10"
                     >
-                      <LogOut size={17} />
-                      Sign Out
+                      <LogOut size={15} />
+                      <span>Sign Out</span>
                     </button>
                   </div>
                 </>
@@ -188,16 +186,16 @@ function AdminLayout() {
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
               aria-label="Toggle navigation"
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#FBFBFB] text-[#414141] transition hover:bg-[#F2F2F2] md:hidden"
             >
-              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
 
         {/* Mobile navigation */}
         {menuOpen && (
-          <nav className="border-t border-slate-100 bg-white px-5 py-3 md:hidden">
+          <nav className="border-t border-[#EFEFEF] bg-white px-4 py-3 md:hidden">
             {navigation.map((item) => (
               <NavLink
                 key={item.path}
@@ -205,28 +203,28 @@ function AdminLayout() {
                 end={item.end}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `mb-1 flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium ${
+                  `mb-1 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-blue-50 text-[#172554]'
-                      : 'text-slate-600 hover:bg-slate-50'
+                      ? 'bg-[#0088FF]/10 font-semibold text-[#0088FF]'
+                      : 'text-[#555555] hover:bg-[#F7F7F7] hover:text-[#111827]'
                   }`
                 }
               >
                 <item.icon size={18} />
-                {item.name}
+                <span>{item.name}</span>
               </NavLink>
             ))}
 
-            <div className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-300">
+            <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#767676]/50">
               <Settings size={18} />
-              Settings (coming next)
+              <span>Settings (coming next)</span>
             </div>
           </nav>
         )}
       </header>
 
       {/* Page content */}
-      <main className="mx-auto w-full max-w-[1600px] px-5 py-7 sm:px-7 lg:px-10 lg:py-9">
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Outlet />
       </main>
     </div>

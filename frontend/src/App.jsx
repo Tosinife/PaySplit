@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
   BrowserRouter,
@@ -7,6 +6,7 @@ import {
   Navigate,
   Outlet,
 } from 'react-router-dom'
+import { LoaderCircle } from 'lucide-react'
 
 import {
   getCurrentUser,
@@ -79,8 +79,9 @@ function RoleProtectedRoute({ allowedRole }) {
 
   if (status === 'checking') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-500">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F7F7F7] px-4">
+        <LoaderCircle size={30} className="animate-spin text-[#0088FF]" />
+        <p className="text-xs font-medium text-[#767676]">
           Checking your account...
         </p>
       </div>
@@ -119,7 +120,7 @@ function App() {
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        
+
 
         {/* Administrator-only pages */}
         <Route element={<RoleProtectedRoute allowedRole="admin" />}>

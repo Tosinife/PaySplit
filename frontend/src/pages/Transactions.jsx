@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
@@ -49,18 +48,18 @@ const getStatus = (run) =>
 
 const statusStyle = (status) => {
   if (['completed', 'success', 'successful', 'posted'].includes(status)) {
-    return 'bg-emerald-50 text-emerald-700'
+    return 'bg-[#34C759]/12 text-[#238A3E]'
   }
 
   if (['failed', 'rejected', 'cancelled', 'canceled'].includes(status)) {
-    return 'bg-red-50 text-red-700'
+    return 'bg-[#FF3830]/12 text-[#C9211A]'
   }
 
   if (['pending', 'processing', 'queued'].includes(status)) {
-    return 'bg-amber-50 text-amber-700'
+    return 'bg-[#FF9638]/15 text-[#B55900]'
   }
 
-  return 'bg-slate-100 text-slate-600'
+  return 'bg-[#F7F7F7] text-[#555555]'
 }
 
 export default function Transactions() {
@@ -220,21 +219,21 @@ export default function Transactions() {
   const selectedAllocations = selectedRun?.allocations || []
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen bg-[#F7F7F7] px-4 py-7 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px]">
 
         {/* Heading */}
-        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-500">
+            <p className="mb-1.5 text-xs font-medium text-[#767676]">
               Track your salary allocations
             </p>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#172554] sm:text-3xl">
-              Transactions & Splits History
+            <h1 className="text-2xl font-bold tracking-tight text-[#000000] sm:text-3xl">
+              Transactions &amp; Splits History
             </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-1.5 text-xs text-[#767676] sm:text-sm">
               Review your recorded salary split activity.
             </p>
           </div>
@@ -242,64 +241,76 @@ export default function Transactions() {
           <button
             onClick={exportCSV}
             disabled={filteredRuns.length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EFEFEF] bg-white px-5 py-3 text-xs font-semibold text-[#111827] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:bg-[#FBFBFB] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
           >
-            <Download size={18} />
+            <Download size={17} className="text-[#0088FF]" />
             Export Statement CSV
           </button>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-            <button onClick={() => setError('')} aria-label="Dismiss error">
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#FF3830]/25 bg-[#FF3830]/12 px-4 py-3 text-xs font-medium text-[#C9211A] sm:text-sm">
+            <span>{error}</span>
+            <button
+              onClick={() => setError('')}
+              aria-label="Dismiss error"
+              className="rounded-lg p-1 hover:bg-[#FF3830]/10"
+            >
               <X size={18} />
             </button>
           </div>
         )}
 
         {/* Summary cards */}
-        <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">Total split runs</p>
-              <ReceiptText size={20} className="text-blue-700" />
+              <p className="text-xs font-medium text-[#767676]">Total split runs</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <ReceiptText size={18} />
+              </span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-[#172554]">
+            <p className="mt-3 text-2xl font-bold text-[#000000]">
               {runs.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">Total salary processed</p>
-              <Wallet size={20} className="text-blue-700" />
+              <p className="text-xs font-medium text-[#767676]">
+                Total salary processed
+              </p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <Wallet size={18} />
+              </span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-[#172554]">
+            <p className="mt-3 text-2xl font-bold text-[#000000]">
               {formatMoney(totalSalary)}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">Total allocated</p>
-              <ArrowDownLeft size={20} className="text-emerald-600" />
+              <p className="text-xs font-medium text-[#767676]">Total allocated</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#34C759]/12 text-[#238A3E]">
+                <ArrowDownLeft size={18} />
+              </span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-[#172554]">
+            <p className="mt-3 text-2xl font-bold text-[#0088FF]">
               {formatMoney(totalAllocated)}
             </p>
           </div>
         </div>
 
         {/* History table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-6 py-5 lg:flex-row lg:items-center">
+        <div className="overflow-hidden rounded-2xl border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#EFEFEF] px-6 py-5 lg:flex-row lg:items-center">
             <div>
-              <h2 className="text-lg font-bold text-[#172554]">
+              <h2 className="text-base font-bold text-[#111827] sm:text-lg">
                 Split History
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs text-[#767676] sm:text-sm">
                 Your recorded salary allocation runs.
               </p>
             </div>
@@ -307,22 +318,22 @@ export default function Transactions() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative">
                 <Search
-                  size={17}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767676]"
                 />
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search split history"
-                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-blue-500 sm:w-60"
+                  className="w-full rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] py-2.5 pl-10 pr-4 text-xs text-[#111827] outline-none transition placeholder:text-[#767676] focus:border-[#0088FF] focus:bg-white focus:ring-2 focus:ring-[#0088FF]/15 sm:w-64 sm:text-sm"
                 />
               </div>
 
               <select
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+                className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] px-4 py-2.5 text-xs font-medium text-[#111827] outline-none transition focus:border-[#0088FF] focus:bg-white focus:ring-2 focus:ring-[#0088FF]/15 sm:text-sm"
               >
                 <option value="all">All statuses</option>
                 <option value="completed">Completed</option>
@@ -335,20 +346,20 @@ export default function Transactions() {
           {loading ? (
             <div className="flex justify-center py-16">
               <LoaderCircle
-                className="animate-spin text-blue-700"
+                className="animate-spin text-[#0088FF]"
                 size={30}
               />
             </div>
           ) : filteredRuns.length === 0 ? (
             <div className="px-6 py-16 text-center">
               <ReceiptText
-                className="mx-auto mb-4 text-slate-400"
+                className="mx-auto mb-4 text-[#767676]/60"
                 size={40}
               />
-              <h3 className="font-semibold text-slate-900">
+              <h3 className="font-semibold text-[#111827]">
                 No split records found
               </h3>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-[#767676]">
                 {runs.length === 0
                   ? 'Your salary split records will appear here when available.'
                   : 'Try changing your search or status filter.'}
@@ -357,19 +368,19 @@ export default function Transactions() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="bg-[#FBFBFB] text-[11px] font-semibold uppercase tracking-wide text-[#767676]">
                   <tr>
-                    <th className="px-6 py-4 font-semibold">Reference</th>
-                    <th className="px-6 py-4 font-semibold">Date</th>
-                    <th className="px-6 py-4 font-semibold">Salary amount</th>
-                    <th className="px-6 py-4 font-semibold">Allocated</th>
-                    <th className="px-6 py-4 font-semibold">Remaining</th>
-                    <th className="px-6 py-4 font-semibold">Status</th>
-                    <th className="px-6 py-4 font-semibold">Details</th>
+                    <th className="px-6 py-3.5">Reference</th>
+                    <th className="px-6 py-3.5">Date</th>
+                    <th className="px-6 py-3.5">Salary amount</th>
+                    <th className="px-6 py-3.5">Allocated</th>
+                    <th className="px-6 py-3.5">Remaining</th>
+                    <th className="px-6 py-3.5">Status</th>
+                    <th className="px-6 py-3.5">Details</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F5F5F5]">
                   {filteredRuns.map((run, index) => {
                     const status = getStatus(run)
                     const currency = run.currency || 'NGN'
@@ -377,30 +388,32 @@ export default function Transactions() {
                     return (
                       <tr
                         key={run.id || index}
-                        className="transition hover:bg-slate-50"
+                        className="transition hover:bg-[#FBFBFB]"
                       >
-                        <td className="px-6 py-4 font-semibold text-slate-800">
+                        <td className="px-6 py-4 text-xs font-semibold text-[#111827] sm:text-sm">
                           {run.id ? `#${run.id}` : `Split ${index + 1}`}
                         </td>
 
-                        <td className="px-6 py-4 text-slate-600">
+                        <td className="px-6 py-4 text-xs text-[#555555] sm:text-sm">
                           {formatDate(getRunDate(run))}
                         </td>
 
-                        <td className="px-6 py-4 text-slate-700">
+                        <td className="px-6 py-4 text-xs text-[#555555] sm:text-sm">
                           {formatMoney(run.salary_amount_minor, currency)}
                         </td>
 
-                        <td className="px-6 py-4 font-semibold text-slate-800">
+                        <td className="px-6 py-4 text-xs font-bold text-[#0088FF] sm:text-sm">
                           {formatMoney(run.allocated_amount_minor, currency)}
                         </td>
 
-                        <td className="px-6 py-4 text-slate-600">
+                        <td className="px-6 py-4 text-xs text-[#555555] sm:text-sm">
                           {formatMoney(run.remaining_amount_minor, currency)}
                         </td>
 
                         <td className="px-6 py-4">
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyle(status)}`}>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyle(status)}`}
+                          >
                             {['completed', 'success', 'successful', 'posted'].includes(status) ? (
                               <CheckCircle2 size={13} />
                             ) : ['failed', 'rejected', 'cancelled', 'canceled'].includes(status) ? (
@@ -415,7 +428,7 @@ export default function Transactions() {
                         <td className="px-6 py-4">
                           <button
                             onClick={() => setSelectedRun(run)}
-                            className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-900"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0088FF] transition hover:text-[#006FD1] sm:text-sm"
                           >
                             <Eye size={16} />
                             View
@@ -430,7 +443,7 @@ export default function Transactions() {
           )}
 
           {!loading && (
-            <div className="border-t border-slate-100 px-6 py-4 text-xs text-slate-500">
+            <div className="border-t border-[#EFEFEF] px-6 py-4 text-xs text-[#767676]">
               Showing {filteredRuns.length} of {runs.length} split records
             </div>
           )}
@@ -440,19 +453,19 @@ export default function Transactions() {
       {/* Transaction details panel */}
       {selectedRun && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/40"
+          className="fixed inset-0 z-50 flex justify-end bg-black/45"
           onClick={() => setSelectedRun(null)}
         >
           <aside
-            className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-2xl sm:p-8"
+            className="h-full w-full max-w-lg overflow-y-auto border-l border-[#EFEFEF] bg-white p-6 shadow-[0_24px_60px_rgba(0,0,0,0.25)] sm:p-8"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mb-7 flex items-start justify-between">
+            <div className="mb-7 flex items-start justify-between border-b border-[#EFEFEF] pb-4">
               <div>
-                <p className="text-sm text-slate-500">
+                <p className="text-xs font-medium text-[#767676] sm:text-sm">
                   Split transaction details
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-[#172554]">
+                <h2 className="mt-1 text-xl font-bold text-[#000000]">
                   {selectedRun.id
                     ? `Split #${selectedRun.id}`
                     : 'Split details'}
@@ -461,32 +474,32 @@ export default function Transactions() {
 
               <button
                 onClick={() => setSelectedRun(null)}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-2 text-[#767676] transition hover:bg-[#F7F7F7] hover:text-[#111827]"
                 aria-label="Close details"
               >
-                <X size={21} />
+                <X size={20} />
               </button>
             </div>
 
-            <div className="mb-6 rounded-2xl bg-[#172554] p-6 text-white">
-              <p className="text-sm text-blue-100">
+            <div className="mb-6 rounded-2xl bg-[#0088FF] p-6 text-white shadow-[0_10px_25px_rgba(0,136,255,0.25)]">
+              <p className="text-xs font-medium text-white/80 sm:text-sm">
                 Salary amount
               </p>
-              <p className="mt-2 text-3xl font-bold">
+              <p className="mt-2 text-3xl font-bold tracking-tight">
                 {formatMoney(
                   selectedRun.salary_amount_minor,
                   selectedRun.currency
                 )}
               </p>
-              <p className="mt-4 text-sm text-blue-100">
+              <p className="mt-4 text-xs text-white/80 sm:text-sm">
                 {formatDate(getRunDate(selectedRun))}
               </p>
             </div>
 
             <div className="mb-7 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-100 p-4">
-                <p className="text-xs text-slate-500">Allocated</p>
-                <p className="mt-2 font-bold text-[#172554]">
+              <div className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-4">
+                <p className="text-xs text-[#767676]">Allocated</p>
+                <p className="mt-2 text-base font-bold text-[#0088FF]">
                   {formatMoney(
                     selectedRun.allocated_amount_minor,
                     selectedRun.currency
@@ -494,9 +507,9 @@ export default function Transactions() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-100 p-4">
-                <p className="text-xs text-slate-500">Remaining</p>
-                <p className="mt-2 font-bold text-[#172554]">
+              <div className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-4">
+                <p className="text-xs text-[#767676]">Remaining</p>
+                <p className="mt-2 text-base font-bold text-[#111827]">
                   {formatMoney(
                     selectedRun.remaining_amount_minor,
                     selectedRun.currency
@@ -506,19 +519,23 @@ export default function Transactions() {
             </div>
 
             <div className="mb-7">
-              <p className="mb-2 text-sm text-slate-500">Status</p>
-              <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${statusStyle(getStatus(selectedRun))}`}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#767676]">
+                Status
+              </p>
+              <span
+                className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${statusStyle(getStatus(selectedRun))}`}
+              >
                 {getStatus(selectedRun)}
               </span>
             </div>
 
             <div>
-              <h3 className="mb-4 font-bold text-[#172554]">
+              <h3 className="mb-4 text-sm font-bold text-[#111827] sm:text-base">
                 Allocation breakdown
               </h3>
 
               {selectedAllocations.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">
+                <p className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-5 text-xs text-[#767676] sm:text-sm">
                   No allocation details were returned for this split run.
                 </p>
               ) : (
@@ -526,10 +543,10 @@ export default function Transactions() {
                   {selectedAllocations.map((allocation, index) => (
                     <div
                       key={allocation.id || index}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#EFEFEF] bg-white p-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="rounded-lg bg-blue-50 p-2 text-blue-700">
+                        <div className="rounded-xl bg-[#0088FF]/10 p-2.5 text-[#0088FF]">
                           {allocation.destination_type === 'beneficiary' ? (
                             <Users size={18} />
                           ) : (
@@ -538,16 +555,16 @@ export default function Transactions() {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-800">
+                          <p className="truncate text-sm font-semibold text-[#111827]">
                             {getDestinationName(allocation)}
                           </p>
-                          <p className="mt-1 text-xs capitalize text-slate-500">
+                          <p className="mt-1 text-xs capitalize text-[#767676]">
                             {allocation.destination_type || 'Allocation'}
                           </p>
                         </div>
                       </div>
 
-                      <p className="shrink-0 text-sm font-bold text-[#172554]">
+                      <p className="shrink-0 text-sm font-bold text-[#0088FF]">
                         {formatMoney(
                           allocation.allocated_amount_minor,
                           selectedRun.currency

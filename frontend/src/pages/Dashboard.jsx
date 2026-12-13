@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChartNoAxesCombined, ArrowRight } from 'lucide-react'
+import { ChartNoAxesCombined, ArrowRight, LoaderCircle, AlertCircle } from 'lucide-react'
 
 import DashboardHero from '../components/DashboardHero'
 import FinancialOverview from '../components/FinancialOverview'
@@ -49,44 +48,58 @@ function Dashboard() {
 
   if (loading) {
     return (
-      <p className="p-8 text-gray-500">
-        Loading your dashboard...
-      </p>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="p-8">
-        <p className="text-red-600">{error}</p>
-        <p className="mt-2 text-sm text-gray-500">
-          Check that you're logged in and the backend is running.
+      <div className="flex min-h-[65vh] flex-col items-center justify-center gap-3 bg-[#F7F7F7] px-4">
+        <LoaderCircle size={30} className="animate-spin text-[#0088FF]" />
+        <p className="text-sm font-medium text-[#767676]">
+          Loading your dashboard...
         </p>
       </div>
     )
   }
 
+  if (error) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+        <div className="rounded-2xl border border-[#FF3830]/20 bg-white p-6 shadow-xs">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF3830]/10 text-[#FF3830]">
+              <AlertCircle size={18} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[#C9211A]">{error}</p>
+              <p className="mt-1 text-xs leading-5 text-[#767676]">
+                Check that you're logged in and the backend is running.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div>
+    <div className="min-h-screen bg-[#F7F7F7]">
       <DashboardHero />
 
-      <FinancialOverview data={dashboardData} />
+      <div className="mx-auto max-w-[1600px]">
+        <FinancialOverview data={dashboardData} />
 
-      <SalaryAllocation data={dashboardData} />
+        <SalaryAllocation data={dashboardData} />
 
-      {/* Link to the separate Analytics screen */}
-      <div className="mx-4 my-5 flex justify-end sm:mx-6 lg:mx-8">
-        <Link
-          to="/analytics"
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 hover:text-blue-900"
-        >
-          <ChartNoAxesCombined size={18} />
-          View detailed analytics
-          <ArrowRight size={16} />
-        </Link>
+        {/* Link to the separate Analytics screen */}
+        <div className="mx-4 my-4 flex justify-end sm:mx-6 lg:mx-8">
+          <Link
+            to="/analytics"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#EFEFEF] bg-white px-4 py-2 text-xs font-semibold text-[#0088FF] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:border-[#0088FF]/30 hover:bg-[#0088FF]/5"
+          >
+            <ChartNoAxesCombined size={16} />
+            <span>View detailed analytics</span>
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        <RecentActivityWallets data={dashboardData} />
       </div>
-
-      <RecentActivityWallets data={dashboardData} />
     </div>
   )
 }

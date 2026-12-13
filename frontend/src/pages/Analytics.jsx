@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import {
   Wallet,
@@ -155,143 +154,150 @@ export default function Analytics() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-[#F7F7F7]">
         <LoaderCircle
-          size={32}
-          className="animate-spin text-blue-700"
+          size={30}
+          className="animate-spin text-[#0088FF]"
         />
+        <p className="text-xs font-medium text-[#767676]">
+          Loading analytics...
+        </p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen bg-[#F7F7F7] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px]">
 
         {/* Page heading */}
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-medium text-slate-500">
-            Understand your money movement
-          </p>
+        <div className="mb-7">
+          <div className="mb-2 flex items-center gap-2 text-xs text-[#767676]">
+            <span>Dashboard</span>
+            <span>/</span>
+            <span className="font-semibold text-[#111827]">Analytics</span>
+          </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#172554] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#000000] sm:text-3xl">
             Analytics
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-[#767676]">
             An overview of your recorded salary splits and wallet balances.
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-6 rounded-2xl border border-[#FF3830]/20 bg-[#FF3830]/10 px-4 py-3 text-sm font-medium text-[#C9211A]">
             {error}
           </div>
         )}
 
         {/* Summary cards */}
-        <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[#767676]">
                 Salary processed
               </p>
-              <div className="rounded-xl bg-blue-50 p-2 text-blue-700">
-                <TrendingUp size={20} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <TrendingUp size={18} />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-bold text-[#172554]">
+            <p className="mt-3.5 truncate text-xl font-bold tracking-tight text-[#000000] sm:text-2xl">
               {money(analytics.totalSalary, analytics.currency)}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-[#767676]">
               Across {runs.length} recorded split runs
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[#767676]">
                 Total allocated
               </p>
-              <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700">
-                <ArrowDownLeft size={20} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#34C759]/12 text-[#238A3E]">
+                <ArrowDownLeft size={18} />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-bold text-[#172554]">
+            <p className="mt-3.5 truncate text-xl font-bold tracking-tight text-[#000000] sm:text-2xl">
               {money(analytics.totalAllocated, analytics.currency)}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-[#34C759] font-medium">
               {allocationPercentage.toFixed(1)}% of recorded salary
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[#767676]">
                 Wallet balances
               </p>
-              <div className="rounded-xl bg-violet-50 p-2 text-violet-700">
-                <Wallet size={20} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <Wallet size={18} />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-bold text-[#172554]">
+            <p className="mt-3.5 truncate text-xl font-bold tracking-tight text-[#000000] sm:text-2xl">
               {money(analytics.walletBalance, analytics.currency)}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
-              Across {wallets.length} wallets
+            <p className="mt-1.5 text-xs text-[#767676]">
+              Across {wallets.length} active wallets
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[#767676]">
                 Active split rules
               </p>
-              <div className="rounded-xl bg-amber-50 p-2 text-amber-700">
-                <Target size={20} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF9638]/15 text-[#B85A00]">
+                <Target size={18} />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-bold text-[#172554]">
+            <p className="mt-3.5 text-xl font-bold tracking-tight text-[#000000] sm:text-2xl">
               {analytics.activeRules}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-[#767676]">
               Of {rules.length} total rules
             </p>
           </div>
         </div>
 
         {/* Charts */}
-        <div className="mb-7 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-[1.85fr_1fr]">
 
           {/* Salary allocation chart */}
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm xl:col-span-2 sm:p-6">
-            <div className="mb-6">
-              <h2 className="font-bold text-[#172554]">
-                Salary allocation overview
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Salary processed compared with allocated amounts.
-              </p>
-            </div>
-
-            <div className="mb-5 flex flex-wrap gap-5 text-xs text-slate-500">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-blue-700" />
-                Salary processed
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-[#111827] sm:text-[15px]">
+                  Salary Allocation & Split Cash Flow
+                </h2>
+                <p className="mt-0.5 text-xs text-[#767676]">
+                  Salary processed compared with allocated amounts.
+                </p>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                Allocated
+
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#555555]">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#0088FF]" />
+                  <span>Salary processed</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#111827]" />
+                  <span>Allocated</span>
+                </div>
               </div>
             </div>
 
             {chartRuns.length === 0 ? (
-              <div className="flex min-h-56 items-center justify-center rounded-xl bg-slate-50 text-center text-sm text-slate-500">
+              <div className="flex min-h-56 items-center justify-center rounded-xl bg-[#FBFBFB] text-center text-sm text-[#767676]">
                 No dated split records available for the chart yet.
               </div>
             ) : (
-              <div className="flex h-64 items-end gap-3 border-b border-slate-200 px-2 pb-2 sm:gap-5">
+              <div className="flex h-64 items-end gap-3 border-b border-dashed border-[#E5E7EB] px-2 pb-3 pt-4 sm:gap-5">
                 {chartRuns.map((run, index) => {
                   const salary = Number(
                     run.salary_amount_minor || 0
@@ -311,20 +317,20 @@ export default function Analytics() {
                       key={run.id || index}
                       className="flex h-full min-w-0 flex-1 flex-col justify-end"
                     >
-                      <div className="flex h-full items-end justify-center gap-1">
+                      <div className="flex h-full items-end justify-center gap-1.5">
                         <div
                           title={`Salary: ${money(salary, run.currency)}`}
                           style={{ height: `${salaryHeight}%` }}
-                          className="w-3 rounded-t-md bg-blue-700 sm:w-5"
+                          className="w-3.5 rounded-t-lg bg-[#0088FF] transition-all duration-300 hover:bg-[#007CE8] sm:w-6"
                         />
                         <div
                           title={`Allocated: ${money(allocated, run.currency)}`}
                           style={{ height: `${allocatedHeight}%` }}
-                          className="w-3 rounded-t-md bg-emerald-500 sm:w-5"
+                          className="w-3.5 rounded-t-lg bg-[#111827] transition-all duration-300 hover:bg-[#323232] sm:w-6"
                         />
                       </div>
 
-                      <p className="mt-3 truncate text-center text-[10px] text-slate-500 sm:text-xs">
+                      <p className="mt-3 truncate text-center text-[10px] font-medium text-[#767676] sm:text-xs">
                         {shortDate(getRunDate(run))}
                       </p>
                     </div>
@@ -335,49 +341,52 @@ export default function Analytics() {
           </div>
 
           {/* Allocation breakdown */}
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
-            <h2 className="font-bold text-[#172554]">
-              Allocation breakdown
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
+            <h2 className="text-sm font-semibold text-[#111827] sm:text-[15px]">
+              Salary Partition
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-[#767676]">
               Recorded salary distribution.
             </p>
 
-            <div className="my-8 flex justify-center">
+            <div className="my-7 flex justify-center">
               <div
                 className="flex h-44 w-44 items-center justify-center rounded-full"
                 style={{
-                  background: `conic-gradient(#1D4ED8 0% ${allocationPercentage}%, #E2E8F0 ${allocationPercentage}% 100%)`,
+                  background: `conic-gradient(#0088FF 0% ${allocationPercentage}%, #111827 ${allocationPercentage}% 100%)`,
                 }}
               >
-                <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white">
-                  <p className="text-2xl font-bold text-[#172554]">
+                <div className="flex h-[134px] w-[134px] flex-col items-center justify-center rounded-full bg-white text-center shadow-inner">
+                  <p className="text-[11px] font-medium text-[#767676]">
+                    Total Partitioned
+                  </p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-[#000000]">
                     {allocationPercentage.toFixed(1)}%
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Allocated
+                  <p className="text-[10px] text-[#767676]">
+                    of salary
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm text-slate-600">
-                  <span className="h-3 w-3 rounded-full bg-blue-700" />
-                  Allocated
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FBFBFB] px-3.5 py-2.5">
+                <div className="flex items-center gap-2.5 text-xs font-medium text-[#414141] sm:text-sm">
+                  <span className="h-3.5 w-1 rounded-full bg-[#0088FF]" />
+                  <span>Allocated</span>
                 </div>
-                <span className="text-sm font-semibold text-[#172554]">
+                <span className="text-xs font-bold text-[#000000] sm:text-sm">
                   {money(analytics.totalAllocated, analytics.currency)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm text-slate-600">
-                  <span className="h-3 w-3 rounded-full bg-slate-200" />
-                  Remaining
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FBFBFB] px-3.5 py-2.5">
+                <div className="flex items-center gap-2.5 text-xs font-medium text-[#414141] sm:text-sm">
+                  <span className="h-3.5 w-1 rounded-full bg-[#111827]" />
+                  <span>Remaining</span>
                 </div>
-                <span className="text-sm font-semibold text-[#172554]">
+                <span className="text-xs font-bold text-[#000000] sm:text-sm">
                   {money(analytics.totalRemaining, analytics.currency)}
                 </span>
               </div>
@@ -386,27 +395,29 @@ export default function Analytics() {
         </div>
 
         {/* Wallets and recent activity */}
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 flex items-center justify-between">
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-[#172554]">
+                <h2 className="text-sm font-semibold text-[#111827] sm:text-[15px]">
                   Wallet overview
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-0.5 text-xs text-[#767676]">
                   Current balances in your destinations.
                 </p>
               </div>
-              <Wallet className="text-blue-700" size={21} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <Wallet size={18} />
+              </div>
             </div>
 
             {walletRanking.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+              <div className="rounded-xl bg-[#FBFBFB] p-6 text-center text-sm text-[#767676]">
                 No wallets available yet.
-              </p>
+              </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 {walletRanking.map((wallet) => {
                   const balance = Number(wallet.balance_minor || 0)
                   const target = Number(wallet.target_minor || 0)
@@ -415,30 +426,33 @@ export default function Analytics() {
                     : 0
 
                   return (
-                    <div key={wallet.id}>
+                    <div
+                      key={wallet.id}
+                      className="rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-3.5"
+                    >
                       <div className="mb-2 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-800">
+                          <p className="truncate text-sm font-semibold text-[#111827]">
                             {wallet.name}
                           </p>
-                          <p className="text-xs capitalize text-slate-400">
+                          <p className="text-xs capitalize text-[#767676]">
                             {wallet.category}
                           </p>
                         </div>
-                        <p className="shrink-0 text-sm font-bold text-[#172554]">
+                        <p className="shrink-0 text-sm font-bold text-[#000000]">
                           {money(balance, wallet.currency)}
                         </p>
                       </div>
 
                       {target > 0 && (
                         <>
-                          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-[#E5E7EB]">
                             <div
-                              className="h-full rounded-full bg-blue-700"
+                              className="h-full rounded-full bg-[#0088FF] transition-all duration-300"
                               style={{ width: `${progress}%` }}
                             />
                           </div>
-                          <p className="mt-1 text-right text-xs text-slate-400">
+                          <p className="mt-1.5 text-right text-[11px] font-medium text-[#767676]">
                             {progress.toFixed(1)}% of target
                           </p>
                         </>
@@ -450,52 +464,54 @@ export default function Analytics() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 flex items-center justify-between">
+          <div className="min-w-0 rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-[#172554]">
+                <h2 className="text-sm font-semibold text-[#111827] sm:text-[15px]">
                   Recent split activity
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-0.5 text-xs text-[#767676]">
                   Your latest recorded salary splits.
                 </p>
               </div>
-              <ReceiptText className="text-blue-700" size={21} />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                <ReceiptText size={18} />
+              </div>
             </div>
 
             {runs.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+              <div className="rounded-xl bg-[#FBFBFB] p-6 text-center text-sm text-[#767676]">
                 No split activity available yet.
-              </p>
+              </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-[#F5F5F5]">
                 {runs.slice(0, 5).map((run, index) => (
                   <div
                     key={run.id || index}
-                    className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4 last:border-0 last:pb-0"
+                    className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="rounded-xl bg-blue-50 p-2 text-blue-700">
-                        <ArrowDownLeft size={18} />
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0088FF]/10 text-[#0088FF]">
+                        <ArrowDownLeft size={17} />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-800">
+                        <p className="truncate text-sm font-semibold text-[#111827]">
                           Salary split
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#767676]">
                           {shortDate(getRunDate(run))}
                         </p>
                       </div>
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <p className="text-sm font-bold text-[#172554]">
+                      <p className="text-sm font-bold text-[#000000]">
                         {money(
                           run.allocated_amount_minor,
                           run.currency
                         )}
                       </p>
-                      <p className="text-xs capitalize text-slate-400">
+                      <p className="text-[11px] font-medium capitalize text-[#34C759]">
                         {run.status || 'Recorded'}
                       </p>
                     </div>

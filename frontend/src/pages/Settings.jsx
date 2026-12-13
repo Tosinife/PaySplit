@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
   getCurrentUser,
@@ -342,21 +341,21 @@ function Settings() {
   }
 
   const inputClass =
-    'mt-2 h-12 w-full rounded-lg border border-gray-200 bg-white px-4 text-sm text-gray-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 read-only:bg-gray-50 read-only:text-gray-500'
+    'mt-2 h-12 w-full rounded-xl border border-[#EFEFEF] bg-white px-4 text-sm text-[#111827] outline-none transition placeholder:text-[#767676] focus:border-[#0088FF] focus:ring-2 focus:ring-[#0088FF]/15 read-only:bg-[#FBFBFB] read-only:text-[#767676]'
 
-  const labelClass = 'block text-sm font-medium text-gray-700'
+  const labelClass = 'block text-xs font-semibold uppercase tracking-wide text-[#414141]'
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] px-4 py-7 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="min-h-screen bg-[#F7F7F7] px-4 py-7 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[1600px] space-y-6">
 
         {/* Page heading */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[#000000] sm:text-3xl">
               My Profile
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-[#767676] sm:text-sm">
               Manage your personal and salary information.
             </p>
           </div>
@@ -365,7 +364,7 @@ function Settings() {
             <button
               type="button"
               onClick={startEditing}
-              className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
+              className="rounded-xl bg-[#0088FF] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(0,136,255,0.25)] transition hover:bg-[#007CE8] sm:text-sm"
             >
               Edit Profile
             </button>
@@ -373,27 +372,27 @@ function Settings() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-xl border border-[#FF3830]/25 bg-[#FF3830]/12 px-4 py-3 text-xs font-medium text-[#C9211A] sm:text-sm">
             {error}
           </div>
         )}
 
         {notice && (
-          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div className="rounded-xl border border-[#34C759]/25 bg-[#34C759]/12 px-4 py-3 text-xs font-medium text-[#238A3E] sm:text-sm">
             {notice}
           </div>
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-gray-100 bg-white p-8 text-center text-sm text-gray-500">
+          <div className="rounded-2xl border border-[#EFEFEF] bg-white p-8 text-center text-sm text-[#767676] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             Loading your profile...
           </div>
         ) : (
           <form onSubmit={handleSave} className="space-y-6">
 
             {/* Personal Information */}
-            <section className="rounded-xl border border-gray-100 bg-white p-5 sm:p-7">
-              <h2 className="mb-5 text-base font-semibold text-gray-900">
+            <section className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-7">
+              <h2 className="mb-5 text-base font-bold text-[#111827]">
                 Personal Information
               </h2>
 
@@ -430,7 +429,7 @@ function Settings() {
                     placeholder="Email address"
                     readOnly
                   />
-                  <span className="mt-1 block text-xs text-gray-400">
+                  <span className="mt-1.5 block text-[11px] font-normal normal-case tracking-normal text-[#767676]">
                     Email changes require a separate confirmation process.
                   </span>
                 </label>
@@ -450,8 +449,8 @@ function Settings() {
             </section>
 
             {/* Salary Income Source */}
-            <section className="rounded-xl border border-gray-100 bg-white p-5 sm:p-7">
-              <h2 className="mb-5 text-base font-semibold text-gray-900">
+            <section className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-7">
+              <h2 className="mb-5 text-base font-bold text-[#111827]">
                 Salary Income Source
               </h2>
 
@@ -471,13 +470,13 @@ function Settings() {
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <label className={labelClass}>
                     Monthly Salary Amount
-                    <div className="mt-2 flex h-12 overflow-hidden rounded-lg border border-gray-200 focus-within:border-sky-500">
-                      <span className="flex items-center border-r border-gray-200 bg-gray-50 px-4 text-sm text-gray-600">
+                    <div className="mt-2 flex h-12 overflow-hidden rounded-xl border border-[#EFEFEF] bg-white transition focus-within:border-[#0088FF] focus-within:ring-2 focus-within:ring-[#0088FF]/15">
+                      <span className="flex items-center border-r border-[#EFEFEF] bg-[#FBFBFB] px-4 text-xs font-semibold text-[#555555]">
                         NGN ₦
                       </span>
 
                       <input
-                        className="min-w-0 flex-1 bg-white px-4 text-sm text-gray-700 outline-none read-only:bg-gray-50"
+                        className="min-w-0 flex-1 bg-white px-4 text-sm font-normal normal-case tracking-normal text-[#111827] outline-none placeholder:text-[#767676] read-only:bg-[#FBFBFB] read-only:text-[#767676]"
                         type="number"
                         min="0"
                         step="0.01"
@@ -514,7 +513,7 @@ function Settings() {
                   type="button"
                   onClick={cancelEditing}
                   disabled={saving}
-                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  className="rounded-xl border border-[#EFEFEF] bg-white px-5 py-2.5 text-xs font-semibold text-[#555555] transition hover:bg-[#F7F7F7] disabled:opacity-50 sm:text-sm"
                 >
                   Cancel
                 </button>
@@ -522,7 +521,7 @@ function Settings() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                  className="rounded-xl bg-[#0088FF] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(0,136,255,0.25)] transition hover:bg-[#007CE8] disabled:opacity-50 sm:text-sm"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -532,44 +531,44 @@ function Settings() {
         )}
 
         {/* Notifications */}
-        <section className="rounded-xl border border-gray-100 bg-white p-5 sm:p-7">
+        <section className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-7">
           <div className="mb-5">
-            <h2 className="text-base font-semibold text-gray-900">
+            <h2 className="text-base font-bold text-[#111827]">
               Notifications
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-[#767676] sm:text-sm">
               Choose which notifications you want to receive.
             </p>
           </div>
 
           {notificationError && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mb-4 rounded-xl border border-[#FF3830]/25 bg-[#FF3830]/12 px-4 py-3 text-xs font-medium text-[#C9211A] sm:text-sm">
               {notificationError}
             </div>
           )}
 
           {notificationNotice && (
-            <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+            <div className="mb-4 rounded-xl border border-[#34C759]/25 bg-[#34C759]/12 px-4 py-3 text-xs font-medium text-[#238A3E] sm:text-sm">
               {notificationNotice}
             </div>
           )}
 
           {notificationsLoading ? (
-            <p className="py-4 text-sm text-gray-500">
+            <p className="py-4 text-sm text-[#767676]">
               Loading notification preferences...
             </p>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-[#F5F5F5]">
               {notificationItems.map((item) => (
                 <div
                   key={item.key}
                   className="flex items-center justify-between gap-4 py-4"
                 >
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-sm font-semibold text-[#111827]">
                       {item.label}
                     </p>
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-[#767676]">
                       {item.description}
                     </p>
                   </div>
@@ -583,12 +582,12 @@ function Settings() {
                     onClick={() => handleNotificationToggle(item.key)}
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:cursor-wait disabled:opacity-60 ${
                       notifications[item.key]
-                        ? 'bg-sky-600'
-                        : 'bg-gray-300'
+                        ? 'bg-[#0088FF]'
+                        : 'bg-[#E2E8F0]'
                     }`}
                   >
                     <span
-                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
                         notifications[item.key]
                           ? 'translate-x-5'
                           : 'translate-x-0.5'
@@ -600,35 +599,35 @@ function Settings() {
             </div>
           )}
 
-          <p className="mt-4 text-xs text-gray-400">
+          <p className="mt-4 text-xs text-[#767676]">
             Your notification preferences are saved automatically.
           </p>
         </section>
 
         {/* Security */}
-        <section className="rounded-xl border border-gray-100 bg-white p-5 sm:p-7">
-          <h2 className="mb-5 text-base font-semibold text-gray-900">
+        <section className="rounded-2xl border border-[#EFEFEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-7">
+          <h2 className="mb-5 text-base font-bold text-[#111827]">
             Security
           </h2>
 
           {passwordError && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mb-4 rounded-xl border border-[#FF3830]/25 bg-[#FF3830]/12 px-4 py-3 text-xs font-medium text-[#C9211A] sm:text-sm">
               {passwordError}
             </div>
           )}
 
           {passwordNotice && (
-            <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+            <div className="mb-4 rounded-xl border border-[#34C759]/25 bg-[#34C759]/12 px-4 py-3 text-xs font-medium text-[#238A3E] sm:text-sm">
               {passwordNotice}
             </div>
           )}
 
-          <div className="flex flex-col justify-between gap-4 rounded-lg border border-gray-100 p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-semibold text-gray-800">
+              <p className="text-sm font-semibold text-[#111827]">
                 Password
               </p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-[#767676]">
                 Keep your account secure by updating your password regularly.
               </p>
             </div>
@@ -641,7 +640,7 @@ function Settings() {
                   setPasswordNotice('')
                   setShowPasswordForm(true)
                 }}
-                className="rounded-lg border border-sky-300 px-5 py-2.5 text-sm font-medium text-sky-600 hover:bg-sky-50"
+                className="rounded-xl border border-[#0088FF]/30 bg-white px-5 py-2.5 text-xs font-semibold text-[#0088FF] transition hover:bg-[#0088FF]/8 sm:text-sm"
               >
                 Change password
               </button>
@@ -651,9 +650,9 @@ function Settings() {
           {showPasswordForm && (
             <form
               onSubmit={handlePasswordSubmit}
-              className="mt-5 rounded-lg border border-gray-100 bg-gray-50 p-4 sm:p-5"
+              className="mt-5 rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] p-4 sm:p-5"
             >
-              <h3 className="mb-4 text-sm font-semibold text-gray-800">
+              <h3 className="mb-4 text-sm font-bold text-[#111827]">
                 Update your password
               </h3>
 
@@ -685,7 +684,7 @@ function Settings() {
                     minLength={8}
                     required
                   />
-                  <span className="mt-1 block text-xs text-gray-400">
+                  <span className="mt-1.5 block text-[11px] font-normal normal-case tracking-normal text-[#767676]">
                     Must contain at least 8 characters.
                   </span>
                 </label>
@@ -711,7 +710,7 @@ function Settings() {
                   type="button"
                   onClick={cancelPasswordChange}
                   disabled={passwordSaving}
-                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-white disabled:opacity-50"
+                  className="rounded-xl border border-[#EFEFEF] bg-white px-5 py-2.5 text-xs font-semibold text-[#555555] transition hover:bg-[#F7F7F7] disabled:opacity-50 sm:text-sm"
                 >
                   Cancel
                 </button>
@@ -719,7 +718,7 @@ function Settings() {
                 <button
                   type="submit"
                   disabled={passwordSaving}
-                  className="rounded-lg bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                  className="rounded-xl bg-[#0088FF] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(0,136,255,0.25)] transition hover:bg-[#007CE8] disabled:opacity-50 sm:text-sm"
                 >
                   {passwordSaving ? 'Updating...' : 'Update Password'}
                 </button>
