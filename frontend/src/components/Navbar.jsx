@@ -84,7 +84,7 @@ function Navbar() {
           </NavLink>
 
           {/* Desktop Center Navigation */}
-          <nav className="hidden h-full items-center justify-center gap-2 md:flex lg:gap-4">
+          <nav className="hidden h-full items-center justify-center gap-2 sm:flex lg:gap-4">
             {navigationItems.map((item) => (
               <NavLink
                 key={item.path}
@@ -199,7 +199,7 @@ function Navbar() {
       {/* Mobile Floating Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-3 left-3 right-3 z-40 flex items-center justify-around rounded-full border border-[#EFEFEF] bg-white/95 px-2 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.1)] backdrop-blur-md md:hidden"
+        className="fixed bottom-3 left-3 right-3 z-40 flex items-center justify-around rounded-full border border-[#EFEFEF] bg-white/95 px-2 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.1)] backdrop-blur-md sm:hidden"
       >
         {navigationItems.map((item) => {
           const Icon = item.icon
