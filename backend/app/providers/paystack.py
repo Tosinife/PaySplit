@@ -1,10 +1,19 @@
 
-import httpx
 import hashlib
 import hmac
+from urllib.parse import quote
+
+import httpx
 
 from app.core.config import PAYSTACK_SECRET_KEY, PAYSTACK_BASE_URL
-from urllib.parse import quote
+
+
+class PaystackTemporaryError(RuntimeError):
+    """A Paystack error that may succeed if retried later."""
+
+
+class PaystackPermanentError(RuntimeError):
+    """A Paystack error that requires correction or investigation."""
 
 
 class PaystackClient:
@@ -35,29 +44,47 @@ class PaystackClient:
             )
 
             response.raise_for_status()
-            result = response.json()
+
+            try:
+                result = response.json()
+            except ValueError:
+                raise PaystackTemporaryError(
+                    "Paystack returned an invalid response."
+                ) from None
+
+            if not isinstance(result, dict):
+                raise PaystackTemporaryError(
+                    "Paystack returned an invalid response."
+                )
 
             if not result.get("status"):
-                raise RuntimeError(
-                    result.get("message", "Paystack request failed")
+                raise PaystackPermanentError(
+                    result.get("message", "Paystack rejected the request")
                 )
 
             return result.get("data")
 
         except httpx.HTTPStatusError as error:
+            status_code = error.response.status_code
+
             try:
                 message = error.response.json().get(
                     "message", "Paystack rejected the request"
                 )
-            except ValueError:
+            except (ValueError, AttributeError):
                 message = "Paystack rejected the request"
 
-            raise RuntimeError(
-                f"Paystack error ({error.response.status_code}): {message}"
-            ) from None
+            error_message = (
+                f"Paystack error ({status_code}): {message}"
+            )
+
+            if status_code == 429 or status_code >= 500:
+                raise PaystackTemporaryError(error_message) from None
+
+            raise PaystackPermanentError(error_message) from None
 
         except httpx.RequestError:
-            raise RuntimeError(
+            raise PaystackTemporaryError(
                 "Could not reach Paystack. Check your internet connection."
             ) from None
 
@@ -76,16 +103,16 @@ class PaystackClient:
         }
 
     def verify_transaction(self, reference: str):
-                """Verify a Paystack transaction using its reference."""
-                if not reference or not reference.strip():
-                    raise ValueError("Transaction reference is required.")
-    
-                encoded_reference = quote(reference.strip(), safe="")
-    
-                return self._request(
-                    "GET",
-                    f"/transaction/verify/{encoded_reference}",
-                )
+        """Verify a Paystack transaction using its reference."""
+        if not reference or not reference.strip():
+            raise ValueError("Transaction reference is required.")
+
+        encoded_reference = quote(reference.strip(), safe="")
+
+        return self._request(
+            "GET",
+            f"/transaction/verify/{encoded_reference}",
+        )
 
     def create_customer(
         self,

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from supabase_client import supabase
 from app.providers.paystack_payment import PaystackPaymentProvider
+from app.services.webhook_processor import process_paystack_webhook
 
 router = APIRouter(prefix="/webhooks", tags=["Webhooks"])
 
@@ -18,6 +19,7 @@ paystack_provider = PaystackPaymentProvider()
 async def receive_paystack_webhook(request: Request):
     raw_body = await request.body()
 
+    # 1. Validate Paystack signature and payload.
     try:
         payload = paystack_provider.handle_webhook(
             raw_body,
@@ -41,6 +43,7 @@ async def receive_paystack_webhook(request: Request):
 
     provider_event_id = f"{event_type}:{resource_id}"
 
+    # 2. Record the event. Existing events are preserved.
     event_record = {
         "provider": "paystack",
         "provider_event_id": provider_event_id,
@@ -50,31 +53,40 @@ async def receive_paystack_webhook(request: Request):
     }
 
     try:
-        result = (
-            supabase.table("webhook_events")
-            .upsert(
-                event_record,
-                on_conflict="provider,provider_event_id",
-                ignore_duplicates=True,
-            )
-            .execute()
-        )
-
-        saved = bool(result.data)
-
-        return {
-            "received": True,
-            "duplicate": not saved,
-            "message": (
-                "Webhook recorded."
-                if saved
-                else "Webhook was already received."
-            ),
-        }
+        supabase.table("webhook_events").upsert(
+            event_record,
+            on_conflict="provider,provider_event_id",
+            ignore_duplicates=True,
+        ).execute()
 
     except Exception:
         logger.exception("Paystack webhook could not be recorded.")
         raise HTTPException(
             status_code=500,
             detail="Could not record webhook.",
+        )
+
+    # 3. Claim and process the event.
+    # This also allows previously failed events to be retried.
+    try:
+        result = process_paystack_webhook(
+            provider_event_id=provider_event_id,
+            event_type=event_type,
+            event_data=event_data,
+        )
+
+        return {
+            "received": True,
+            **result,
+        }
+
+    except Exception:
+        logger.exception(
+            "Paystack webhook processing failed: %s",
+            provider_event_id,
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Webhook processing failed. Paystack may retry.",
         )

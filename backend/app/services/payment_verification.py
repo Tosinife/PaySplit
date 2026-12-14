@@ -2,6 +2,10 @@
 from typing import Any
 
 from app.providers.paystack_payment import PaystackPaymentProvider
+from app.providers.paystack import (
+    PaystackTemporaryError,
+    PaystackPermanentError,
+)
 
 
 class PaymentVerificationError(Exception):
@@ -27,12 +31,21 @@ def verify_paystack_payment(
             or not isinstance(expected_amount_minor, int)
             or expected_amount_minor <= 0
         ):
-            raise PaymentVerificationError("Expected amount must be a positive integer.")
+            raise PaymentVerificationError(
+                "Expected amount must be a positive integer."
+            )
 
     provider = PaystackPaymentProvider()
 
     try:
         transaction = provider.verify_payment(reference.strip())
+
+    except PaystackTemporaryError:
+        raise
+
+    except PaystackPermanentError as exc:
+        raise PaymentVerificationError(str(exc)) from None
+
     except Exception as exc:
         raise PaymentVerificationError(
             f"Paystack could not verify this transaction: {exc}"
@@ -42,7 +55,9 @@ def verify_paystack_payment(
         raise PaymentVerificationError("Paystack returned an invalid response.")
 
     if transaction.get("status") != "success":
-        raise PaymentVerificationError("Payment has not been confirmed as successful.")
+        raise PaymentVerificationError(
+            "Payment has not been confirmed as successful."
+        )
 
     if transaction.get("reference") != reference.strip():
         raise PaymentVerificationError("Transaction reference does not match.")
@@ -55,7 +70,9 @@ def verify_paystack_payment(
         or not isinstance(amount_minor, int)
         or amount_minor <= 0
     ):
-        raise PaymentVerificationError("Paystack returned an invalid payment amount.")
+        raise PaymentVerificationError(
+            "Paystack returned an invalid payment amount."
+        )
 
     if currency != expected_currency.strip().upper():
         raise PaymentVerificationError("Payment currency does not match.")
@@ -66,14 +83,58 @@ def verify_paystack_payment(
     ):
         raise PaymentVerificationError("Payment amount does not match.")
 
+    transaction_id = transaction.get("id")
+
+    if (
+        isinstance(transaction_id, bool)
+        or not isinstance(transaction_id, int)
+        or transaction_id <= 0
+    ):
+        raise PaymentVerificationError(
+            "Paystack returned an invalid transaction ID."
+        )
+
+    authorization = transaction.get("authorization")
+
+    if not isinstance(authorization, dict):
+        authorization = {}
+
+    top_level_channel = transaction.get("channel")
+    authorization_channel = authorization.get("channel")
+
+    if (
+        top_level_channel
+        and authorization_channel
+        and top_level_channel != authorization_channel
+    ):
+        raise PaymentVerificationError(
+            "Paystack returned conflicting payment channel details."
+        )
+
+    channel = top_level_channel or authorization_channel
+
+    if channel != "dedicated_nuban":
+        raise PaymentVerificationError(
+            "Payment was not received through a dedicated virtual account."
+        )
+
+    receiver_account_number = authorization.get(
+        "receiver_bank_account_number"
+    )
+
+    receiver_bank = authorization.get("receiver_bank")
+
     return {
         "verified": True,
         "provider": "paystack",
+        "provider_payment_id": str(transaction_id),
         "reference": transaction["reference"],
         "amount_minor": amount_minor,
         "currency": currency,
         "paid_at": transaction.get("paid_at"),
-        "channel": transaction.get("channel"),
+        "channel": channel,
+        "receiver_account_number": receiver_account_number,
+        "receiver_bank": receiver_bank,
         "destination_confirmed": False,
         "eligible_for_salary_credit": False,
         "message": (

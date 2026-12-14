@@ -38,7 +38,6 @@ PAYSTACK_BASE_URL = os.getenv(
     "https://api.paystack.co"
 )
 
-# Ninja Verification
 # Ninja Verification - Sandbox Only
 NINJA_ENVIRONMENT = "sandbox"
 NINJA_BASE_URL = "https://api.sandbox.ninja.boucloud.io"
@@ -49,3 +48,6 @@ NINJA_SECRET_KEY = os.getenv("NINJA_SECRET_KEY")
 DEVELOPMENT_MODE = (
     os.getenv("DEVELOPMENT_MODE", "false").lower() == "true"
 )
+
+# Scheduled webhook retry worker
+WEBHOOK_RETRY_SECRET = os.getenv("WEBHOOK_RETRY_SECRET")

@@ -1,0 +1,23 @@
+
+name: PaySplit Webhook Retry Worker
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  retry-due-webhooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Trigger webhook retry endpoint
+        env:
+          WEBHOOK_RETRY_SECRET: ${{ secrets.WEBHOOK_RETRY_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://paysplit-backend-fh8h.onrender.com/webhooks/retry-due" \
+            --header "X-Webhook-Retry-Secret: ${WEBHOOK_RETRY_SECRET}" \
+            --header "Content-Type: application/json"

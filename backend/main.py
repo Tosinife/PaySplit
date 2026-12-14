@@ -9,6 +9,7 @@ from app.routers.kyc import router as kyc_router
 from app.routers.admin import router as admin_router
 from app.routers.salary_accounts import router as salary_accounts_router
 from app.routers.webhooks import router as webhooks_router
+from app.routers.webhook_retries import router as webhook_retries_router
 from app.routers.wallets import router as wallets_router
 from app.routers.splits import router as splits_router
 
@@ -38,6 +39,7 @@ app.include_router(kyc_router)
 app.include_router(admin_router)
 app.include_router(salary_accounts_router)
 app.include_router(webhooks_router)
+app.include_router(webhook_retries_router)
 app.include_router(wallets_router)
 app.include_router(splits_router)
 
