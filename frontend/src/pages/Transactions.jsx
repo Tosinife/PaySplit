@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
@@ -43,24 +44,126 @@ const formatDate = (value) => {
   })
 }
 
+const getRunDate = (run) =>
+  run.created_at ||
+  run.processed_at ||
+  run.executed_at ||
+  run.updated_at
+
 const getStatus = (run) =>
-  String(run.status || 'recorded').toLowerCase()
+  String(run?.status || 'recorded').toLowerCase()
+
+const getStatusLabel = (status) => {
+  const labels = {
+    completed: 'Completed',
+    success: 'Completed',
+    successful: 'Completed',
+    posted: 'Completed',
+    partially_completed: 'Partially Completed',
+    partial: 'Partially Completed',
+    pending: 'Pending',
+    processing: 'Processing',
+    queued: 'Queued',
+    failed: 'Failed',
+    rejected: 'Rejected',
+    cancelled: 'Cancelled',
+    canceled: 'Cancelled',
+    recorded: 'Recorded',
+    allocated: 'Allocated',
+    skipped: 'Skipped',
+  }
+
+  return labels[String(status || '').toLowerCase()] ||
+    String(status || 'Recorded').replaceAll('_', ' ')
+}
+
+const completedStatuses = [
+  'completed',
+  'success',
+  'successful',
+  'posted',
+]
+
+const partialStatuses = [
+  'partially_completed',
+  'partial',
+]
+
+const pendingStatuses = [
+  'pending',
+  'processing',
+  'queued',
+]
+
+const failedStatuses = [
+  'failed',
+  'rejected',
+  'cancelled',
+  'canceled',
+]
 
 const statusStyle = (status) => {
-  if (['completed', 'success', 'successful', 'posted'].includes(status)) {
+  if (completedStatuses.includes(status)) {
     return 'bg-[#34C759]/12 text-[#238A3E]'
   }
 
-  if (['failed', 'rejected', 'cancelled', 'canceled'].includes(status)) {
+  if (partialStatuses.includes(status)) {
+    return 'bg-[#FF9638]/15 text-[#B55900]'
+  }
+
+  if (failedStatuses.includes(status)) {
     return 'bg-[#FF3830]/12 text-[#C9211A]'
   }
 
-  if (['pending', 'processing', 'queued'].includes(status)) {
+  if (pendingStatuses.includes(status)) {
+    return 'bg-[#FF9638]/15 text-[#B55900]'
+  }
+
+  if (status === 'allocated') {
+    return 'bg-[#34C759]/12 text-[#238A3E]'
+  }
+
+  if (status === 'skipped') {
     return 'bg-[#FF9638]/15 text-[#B55900]'
   }
 
   return 'bg-[#F7F7F7] text-[#555555]'
 }
+
+const getAllocationStatus = (allocation) =>
+  String(allocation?.status || 'recorded').toLowerCase()
+
+const getAllocationStatusStyle = (status) =>
+  statusStyle(status)
+
+const getRequestedAmount = (allocation) => {
+  if (allocation?.requested_amount_minor !== undefined &&
+      allocation?.requested_amount_minor !== null) {
+    return Number(allocation.requested_amount_minor)
+  }
+
+  if (allocation?.configured_amount_minor_snapshot !== undefined &&
+      allocation?.configured_amount_minor_snapshot !== null) {
+    return Number(allocation.configured_amount_minor_snapshot)
+  }
+
+  return null
+}
+
+const getAllocatedAmount = (allocation) => {
+  if (allocation?.allocated_amount_minor !== undefined &&
+      allocation?.allocated_amount_minor !== null) {
+    return Number(allocation.allocated_amount_minor)
+  }
+
+  return 0
+}
+
+const getRuleName = (allocation) =>
+  allocation?.rule_name_snapshot ||
+  allocation?.rule_name ||
+  allocation?.name ||
+  null
 
 export default function Transactions() {
   const [runs, setRuns] = useState([])
@@ -98,13 +201,11 @@ export default function Transactions() {
     loadData()
   }, [])
 
-  const getRunDate = (run) =>
-    run.created_at ||
-    run.processed_at ||
-    run.executed_at ||
-    run.updated_at
-
   const getDestinationName = (allocation) => {
+    if (allocation.destination_name_snapshot) {
+      return allocation.destination_name_snapshot
+    }
+
     if (allocation.destination_name) {
       return allocation.destination_name
     }
@@ -123,7 +224,8 @@ export default function Transactions() {
           String(item.id) === String(allocation.beneficiary_id)
       )
 
-      return beneficiary?.account_holder_name || 'Beneficiary destination'
+      return beneficiary?.account_holder_name ||
+        'Beneficiary destination'
     }
 
     return 'Destination'
@@ -136,11 +238,13 @@ export default function Transactions() {
       const matchesFilter =
         filter === 'all' ||
         (filter === 'completed' &&
-          ['completed', 'success', 'successful', 'posted'].includes(status)) ||
+          completedStatuses.includes(status)) ||
+        (filter === 'partially_completed' &&
+          partialStatuses.includes(status)) ||
         (filter === 'pending' &&
-          ['pending', 'processing', 'queued'].includes(status)) ||
+          pendingStatuses.includes(status)) ||
         (filter === 'failed' &&
-          ['failed', 'rejected', 'cancelled', 'canceled'].includes(status))
+          failedStatuses.includes(status))
 
       const query = search.trim().toLowerCase()
 
@@ -148,6 +252,7 @@ export default function Transactions() {
         !query ||
         String(run.id || '').toLowerCase().includes(query) ||
         status.includes(query) ||
+        getStatusLabel(status).toLowerCase().includes(query) ||
         formatDate(getRunDate(run)).toLowerCase().includes(query)
 
       return matchesFilter && matchesSearch
@@ -179,18 +284,67 @@ export default function Transactions() {
       'Allocated Amount',
       'Remaining Amount',
       'Currency',
-      'Status',
+      'Split Status',
+      'Rule Name',
+      'Destination',
+      'Destination Type',
+      'Requested Amount',
+      'Actual Allocated Amount',
+      'Priority',
+      'Allocation Status',
+      'Skip Reason',
     ]
 
-    const rows = filteredRuns.map((run) => [
-      run.id || '',
-      getRunDate(run) || '',
-      Number(run.salary_amount_minor || 0) / 100,
-      Number(run.allocated_amount_minor || 0) / 100,
-      Number(run.remaining_amount_minor || 0) / 100,
-      run.currency || 'NGN',
-      run.status || 'Recorded',
-    ])
+    const rows = []
+
+    filteredRuns.forEach((run) => {
+      const allocations = run.allocations || []
+
+      if (allocations.length === 0) {
+        rows.push([
+          run.id || '',
+          getRunDate(run) || '',
+          Number(run.salary_amount_minor || 0) / 100,
+          Number(run.allocated_amount_minor || 0) / 100,
+          Number(run.remaining_amount_minor || 0) / 100,
+          run.currency || 'NGN',
+          getStatusLabel(getStatus(run)),
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ])
+
+        return
+      }
+
+      allocations.forEach((allocation) => {
+        const requested = getRequestedAmount(allocation)
+        const allocated = getAllocatedAmount(allocation)
+
+        rows.push([
+          run.id || '',
+          getRunDate(run) || '',
+          Number(run.salary_amount_minor || 0) / 100,
+          Number(run.allocated_amount_minor || 0) / 100,
+          Number(run.remaining_amount_minor || 0) / 100,
+          run.currency || 'NGN',
+          getStatusLabel(getStatus(run)),
+          getRuleName(allocation) || '',
+          getDestinationName(allocation),
+          allocation.destination_type || '',
+          requested === null ? '' : requested / 100,
+          allocated / 100,
+          allocation.priority ?? '',
+          getStatusLabel(getAllocationStatus(allocation)),
+          allocation.skip_reason || '',
+        ])
+      })
+    })
 
     const escapeCSV = (value) =>
       `"${String(value ?? '').replace(/"/g, '""')}"`
@@ -337,6 +491,7 @@ export default function Transactions() {
               >
                 <option value="all">All statuses</option>
                 <option value="completed">Completed</option>
+                <option value="partially_completed">Partially Completed</option>
                 <option value="pending">Pending</option>
                 <option value="failed">Failed</option>
               </select>
@@ -412,16 +567,16 @@ export default function Transactions() {
 
                         <td className="px-6 py-4">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyle(status)}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusStyle(status)}`}
                           >
-                            {['completed', 'success', 'successful', 'posted'].includes(status) ? (
+                            {completedStatuses.includes(status) ? (
                               <CheckCircle2 size={13} />
-                            ) : ['failed', 'rejected', 'cancelled', 'canceled'].includes(status) ? (
+                            ) : failedStatuses.includes(status) ? (
                               <XCircle size={13} />
                             ) : (
                               <Clock3 size={13} />
                             )}
-                            {status}
+                            {getStatusLabel(status)}
                           </span>
                         </td>
 
@@ -523,9 +678,9 @@ export default function Transactions() {
                 Status
               </p>
               <span
-                className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${statusStyle(getStatus(selectedRun))}`}
+                className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${statusStyle(getStatus(selectedRun))}`}
               >
-                {getStatus(selectedRun)}
+                {getStatusLabel(getStatus(selectedRun))}
               </span>
             </div>
 
@@ -540,38 +695,127 @@ export default function Transactions() {
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {selectedAllocations.map((allocation, index) => (
-                    <div
-                      key={allocation.id || index}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#EFEFEF] bg-white p-4"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="rounded-xl bg-[#0088FF]/10 p-2.5 text-[#0088FF]">
-                          {allocation.destination_type === 'beneficiary' ? (
-                            <Users size={18} />
-                          ) : (
-                            <Wallet size={18} />
-                          )}
+                  {selectedAllocations.map((allocation, index) => {
+                    const allocationStatus =
+                      getAllocationStatus(allocation)
+
+                    const requestedAmount =
+                      getRequestedAmount(allocation)
+
+                    const allocatedAmount =
+                      getAllocatedAmount(allocation)
+
+                    const ruleName =
+                      getRuleName(allocation)
+
+                    return (
+                      <div
+                        key={allocation.id || index}
+                        className="rounded-xl border border-[#EFEFEF] bg-white p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="rounded-xl bg-[#0088FF]/10 p-2.5 text-[#0088FF]">
+                              {allocation.destination_type === 'beneficiary' ? (
+                                <Users size={18} />
+                              ) : (
+                                <Wallet size={18} />
+                              )}
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[#111827]">
+                                {ruleName || getDestinationName(allocation)}
+                              </p>
+                              <p className="mt-1 text-xs capitalize text-[#767676]">
+                                {allocation.destination_type || 'Allocation'}
+                                {' · '}
+                                {getDestinationName(allocation)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${getAllocationStatusStyle(allocationStatus)}`}
+                          >
+                            {getStatusLabel(allocationStatus)}
+                          </span>
                         </div>
 
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#111827]">
-                            {getDestinationName(allocation)}
-                          </p>
-                          <p className="mt-1 text-xs capitalize text-[#767676]">
-                            {allocation.destination_type || 'Allocation'}
-                          </p>
-                        </div>
-                      </div>
+                        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#F5F5F5] pt-3">
+                          <div>
+                            <p className="text-xs text-[#767676]">
+                              Requested amount
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[#111827]">
+                              {requestedAmount === null
+                                ? 'Not recorded'
+                                : formatMoney(
+                                    requestedAmount,
+                                    selectedRun.currency
+                                  )}
+                            </p>
+                          </div>
 
-                      <p className="shrink-0 text-sm font-bold text-[#0088FF]">
-                        {formatMoney(
-                          allocation.allocated_amount_minor,
-                          selectedRun.currency
+                          <div>
+                            <p className="text-xs text-[#767676]">
+                              Allocated amount
+                            </p>
+                            <p className="mt-1 text-sm font-bold text-[#0088FF]">
+                              {formatMoney(
+                                allocatedAmount,
+                                selectedRun.currency
+                              )}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs text-[#767676]">
+                              Priority
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[#111827]">
+                              {allocation.priority ?? 'Not recorded'}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs text-[#767676]">
+                              Allocation type
+                            </p>
+                            <p className="mt-1 text-sm font-semibold capitalize text-[#111827]">
+                              {allocation.allocation_type_snapshot ||
+                                allocation.allocation_type ||
+                                'Not recorded'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {allocation.skip_reason && (
+                          <div className="mt-3 rounded-lg bg-[#FF9638]/10 p-3">
+                            <p className="text-xs font-semibold text-[#B55900]">
+                              Skip reason
+                            </p>
+                            <p className="mt-1 text-xs text-[#555555]">
+                              {String(allocation.skip_reason).replaceAll('_', ' ')}
+                            </p>
+                          </div>
                         )}
-                      </p>
-                    </div>
-                  ))}
+
+                        {allocationStatus === 'pending' && (
+                          <p className="mt-3 text-xs text-[#B55900]">
+                            This allocation is pending confirmation. It should
+                            not be treated as a completed beneficiary payout.
+                          </p>
+                        )}
+
+                        {!ruleName && (
+                          <p className="mt-3 text-[11px] text-[#767676]">
+                            Historical rule name was not recorded for this allocation.
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               )}
             </div>

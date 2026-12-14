@@ -1,254 +1,279 @@
 # PaySplit
 
-PaySplit is a web-based financial management application designed to help users manage salary funds, create wallets, configure automatic split rules, manage beneficiaries, and track transactions.
+**Automated Salary Allocation and Financial Management Platform**
 
-## Project Status
+PaySplit is a fintech application designed to help salaried individuals automatically distribute their incoming salary into multiple financial destinations based on rules they configure.
 
-**Status: Under development — local development and integration testing.**
+Users can create purpose-based wallets, add beneficiaries, establish salary allocation rules and monitor their transactions from a single dashboard.
 
-The React frontend and FastAPI backend are implemented and have passed initial local startup and build checks.
+The platform is designed to make salary management more organised, transparent and automated.
 
-Some external financial integrations and production-critical verification processes are not yet implemented. PaySplit must not be treated as ready for real-money transactions.
+## Live Application
+
+- **Frontend:** https://pay-split-eight.vercel.app
+- **Backend API:** https://paysplit-backend-fh8h.onrender.com
+
+## Project Overview
+
+PaySplit addresses the challenge of manually distributing monthly income across savings, personal financial goals and payments to other people.
+
+For example, a user receiving a monthly salary of ₦600,000 could configure allocation rules such as:
+
+- 10% towards a savings destination.
+- ₦100,000 for a beneficiary.
+- ₦50,000 for another beneficiary.
+- ₦200,000 towards personal savings.
+
+When a confirmed salary payment is received, the platform processes the configured rules according to their priority and records the resulting allocations.
+
+Users can monitor their financial activities through their dashboard and transaction history.
+
+## Key Features
+
+### User Features
+
+- User dashboard with financial summaries.
+- Wallet management.
+- Beneficiary management.
+- Salary split rule creation and management.
+- Percentage-based and fixed-amount allocation rules.
+- Rule prioritisation.
+- Activate, pause and resume split rules.
+- Transaction history and transaction details.
+- CSV transaction export.
+- Salary account and KYC status information.
+
+### Admin Features
+
+- Administrative dashboard.
+- User management.
+- User account and KYC information.
+- Salary payment records.
+- Development-only demo salary funding functionality.
+
+### Salary Allocation Engine
+
+The backend includes a salary allocation engine designed to:
+
+- Process confirmed salary payments.
+- Execute active split rules according to priority.
+- Calculate percentage-based and fixed-amount allocations.
+- Check available funds before allocation.
+- Record wallet and beneficiary allocations.
+- Maintain transaction and ledger records.
+- Prevent duplicate allocation of the same salary payment.
 
 ## Technology Stack
 
-### Frontend
-- React
-- Vite
-- Tailwind CSS
-- React Router
-- Axios
-- Lucide React
+| Technology | Purpose |
+|---|---|
+| React | Frontend application |
+| Vite | Frontend development and build tool |
+| Tailwind CSS | User interface styling |
+| React Router | Frontend navigation |
+| Lucide React | Interface icons |
+| FastAPI | Backend API |
+| Python | Backend development |
+| Supabase | Database and backend data storage |
+| PostgreSQL | Relational database |
+| Git and GitHub | Version control and source code hosting |
+| Vercel | Frontend deployment |
+| Render | Backend deployment |
 
-### Backend
-- Python
-- FastAPI
-- Supabase
-- PostgreSQL
-- Paystack integration (partial)
-- Ninja Sandbox identity verification
+## System Architecture
 
-## Main Features
+PaySplit uses a frontend-and-backend architecture.
 
-- User registration and login
-- Email confirmation through Supabase
-- User dashboard
-- Beneficiary management
-- Wallet management
-- Split rule management
-- Transaction history
-- Analytics interface
-- Identity verification integration
-- Administrator dashboard
+**Frontend**
 
-## Authentication
+The React application provides the user and administrative interfaces. It communicates with the backend through HTTP API requests.
 
-PaySplit uses Supabase Authentication.
+**Backend**
 
-The registration process:
+The FastAPI application handles authentication, business logic, salary allocation, transaction processing and administrative operations.
 
-1. A user submits their registration details.
-2. The backend creates the account through Supabase.
-3. Supabase sends an email confirmation link.
-4. The user opens the link and returns to the PaySplit callback page.
-5. The user can then log in.
+**Database**
 
-Email confirmation has been tested locally.
+Supabase PostgreSQL stores application data, including user profiles, salary accounts, wallets, beneficiaries, split rules, salary payments, transactions and ledger records.
 
-## Phone Number Verification — Current Limitation
+**Communication Flow**
 
-Phone numbers are collected during registration and stored as contact information in the user's profile.
+1. A user interacts with the frontend.
+2. The frontend sends requests to the FastAPI backend.
+3. The backend validates requests and applies the relevant business logic.
+4. Application data is retrieved from or stored in Supabase.
+5. The backend returns the results to the frontend.
 
-SMS delivery and phone-number ownership verification are not currently implemented. No SMS OTP provider is configured, so PaySplit does not claim that a phone number has been verified.
+## Local Development Setup
 
-A future production implementation requires:
-- An SMS provider and credentials.
-- OTP generation and delivery.
-- OTP expiration and one-time-use enforcement.
-- Retry limits and abuse protection.
-- A phone verification status stored against the user's profile.
+### Prerequisites
 
-## Identity Verification
+Install the following:
 
-PaySplit currently integrates with Ninja Sandbox for identity verification testing.
+- Python 3.10 or later.
+- Node.js and npm.
+- Git.
+- A Supabase project with the required database schema.
 
-**Important:** The integration is configured for Sandbox only. Use test identity information supplied for the provider's sandbox. Do not submit real BVN, NIN, passport, or other sensitive identity information to the Sandbox.
+### 1. Clone the Repository
 
-The current integration performs identity matching but does not implement biometric liveness verification.
-
-An identity match alone does not mean that a user has completed KYC. Verification can remain `in_progress`, with liveness status `pending`, until the required checks are implemented and completed.
-
-Ninja Sandbox must not be represented as a completed production KYC solution.
-
-## Salary Account Provisioning — Current Limitation
-
-The current demo salary-account flow creates simulated accounts for development and testing.
-
-These accounts are not real bank accounts and cannot receive actual salary payments.
-
-Real salary-account provisioning requires a supported banking or account-provisioning provider, verified account ownership, and the appropriate production integration.
-
-## Paystack Integration — Current Limitation
-
-Paystack transaction verification is implemented to check transaction references, payment status, currency, and amount.
-
-However:
-
-- Dedicated salary-account pay-ins are not implemented for the current Paystack business account.
-- Successful transaction verification does not independently establish that funds reached a user's designated salary account.
-- The current verification service does not authorize salary crediting because the payment destination has not been confirmed.
-- Outgoing transfers are not implemented.
-
-A verified Paystack transaction must not automatically be treated as a verified salary deposit.
-
-## Webhooks — Current Limitation
-
-The Paystack webhook endpoint validates webhook signatures and records received events.
-
-It does not currently process successful payment events into salary receipts or automatically trigger salary splits.
-
-This restriction is intentional. Salary credits and split execution must only occur after the payment destination and transaction have been independently verified.
-
-## Salary Splitting and Financial Ledger
-
-The backend contains financial ledger tables and database functions for:
-
-- Creating user ledger accounts.
-- Recording verified salary receipts.
-- Executing salary split rules.
-- Recording wallet and beneficiary allocations.
-- Tracking split-run statuses.
-
-The database enforces balanced ledger transactions and checks that split runs are associated with valid posted salary receipts.
-
-Split execution must only be invoked after the corresponding salary receipt has been securely verified and posted.
-
-## Beneficiary Payouts — Current Limitation
-
-Beneficiary allocations can be recorded as payable ledger balances.
-
-However, the actual outgoing transfer to a beneficiary is not implemented because the required transfer-provider integration is not available.
-
-A pending beneficiary allocation must not be presented as a completed bank transfer.
-
-## Development Environment Configuration
-
-Create environment files locally. Never commit secret keys, passwords, access tokens, or other credentials.
-
-### Backend
-
-Configure the following variables in `backend/.env`:
-
-```env
-SUPABASE_URL=
-SUPABASE_SECRET_KEY=
-PAYSTACK_SECRET_KEY=
-FRONTEND_CALLBACK_URL=http://localhost:5173/auth/callback
-
-NINJA_ENVIRONMENT=sandbox
-NINJA_PUBLIC_KEY=
-NINJA_SECRET_KEY=
+```bash
+git clone https://github.com/Tosinife/PaySplit.git
+cd PaySplit
 ```
 
-The backend also uses its configured development-mode setting for demo-only functionality. Do not enable development-only financial flows in production.
+### 2. Backend Setup
 
-### Frontend
+Create and activate a Python virtual environment.
 
-Configure `frontend/.env`:
-
-```env
-VITE_API_URL=http://127.0.0.1:8000
-```
-
-Use the appropriate deployed API URL when configuring the production frontend environment.
-
-## Running Locally
-
-### Backend
-
-Open a terminal in the project root:
+**Windows PowerShell:**
 
 ```powershell
 cd backend
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Backend URL:
+Install backend dependencies:
 
-`http://127.0.0.1:8000`
+```powershell
+pip install -r ../requirements.txt
+```
+
+Configure the backend environment variables in a `.env` file using the project's required Supabase credentials and application settings.
+
+Do not commit secret keys, database passwords or environment files to GitHub.
+
+Start the backend:
+
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+
+The local API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
 
 API documentation:
 
-`http://127.0.0.1:8000/docs`
+```text
+http://127.0.0.1:8000/docs
+```
 
-### Frontend
+### 3. Frontend Setup
 
 Open another terminal:
 
 ```powershell
 cd frontend
-npm.cmd install
-npm.cmd run dev
+npm install
 ```
 
-Frontend URL:
+Create or configure the frontend `.env` file:
 
-`http://localhost:5173`
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
 
-To create a production frontend build:
+Start the frontend:
 
 ```powershell
-npm.cmd run build
+npm run dev
 ```
+
+Vite will display the local frontend address in the terminal, normally:
+
+```text
+http://localhost:5173
+```
+
+## Environment Configuration
+
+The application uses environment variables to keep configuration and sensitive credentials outside the source code.
+
+Backend configuration includes the required Supabase connection details, authentication settings and application-specific environment variables.
+
+Frontend configuration includes the backend API URL.
+
+Use the existing environment variable names defined in the project. Never publish private credentials or production secrets.
 
 ## Deployment
 
-The project has existing deployment configurations:
+PaySplit is deployed using separate hosting services for the frontend and backend.
 
-- Frontend: Vercel
-- Backend: Render
-- Database and authentication: Supabase
+- **Frontend hosting:** Vercel
+- **Backend hosting:** Render
+- **Database hosting:** Supabase
 
-Deployment configuration and environment variables must be verified before a new release. Local changes are not automatically reflected in deployed applications.
+The frontend communicates with the deployed backend through the configured API URL.
 
-## Testing and Verification
+## Security and Financial Integrity
 
-Initial checks completed:
+The application incorporates backend validation and controlled transaction processing.
 
-- Backend starts successfully.
-- Backend root endpoint responds successfully.
-- FastAPI documentation is accessible.
-- Python application modules compile successfully.
-- Frontend dependencies install successfully.
-- Frontend production build completes successfully.
-- Main frontend navigation pages have been manually checked.
+Important implementation considerations include:
 
-Automated project-level tests and full end-to-end financial integration tests remain outstanding.
+- Authentication and role-based access control.
+- Server-side validation of financial operations.
+- Idempotency checks to prevent duplicate salary allocations.
+- Ledger-based transaction recording.
+- Validation of salary account ownership and payment status.
+- Restricted development-only demo payment functionality.
 
-No real-money transfers should be used as a substitute for safe integration testing.
+Demo salary payments are simulated testing transactions and do not represent actual bank transfers.
 
-## Outstanding Work
+## Current Implementation Status
 
-Before production readiness, the following work remains:
+The current implementation includes the main user and administrative interfaces, backend API, database integration, salary allocation logic, wallet management, beneficiary management, split rule management and transaction history.
 
-1. Complete and test the real salary-account provisioning integration.
-2. Implement independent payment destination verification.
-3. Complete safe Paystack webhook processing and salary-credit handling.
-4. Implement outgoing beneficiary transfers.
-5. Complete identity verification and biometric liveness checks.
-6. Implement phone-number OTP verification if required.
-7. Complete frontend-to-backend authentication and live-data integration testing.
-8. Add automated backend and frontend tests.
-9. Review security, access control, database permissions, and financial transaction handling.
-10. Perform deployment verification and production-readiness checks.
+The internal wallet allocation workflow is implemented.
 
-## Security Notes
+Some external financial integrations remain dependent on provider approval and integration work. These include:
 
-- Never commit `.env` files or credentials.
-- Do not use real identity information with Sandbox providers.
-- Do not treat simulated salary accounts as real bank accounts.
-- Do not credit salary payments without independent payment and destination verification.
-- Do not mark pending beneficiary allocations as completed transfers.
-- Keep financial database functions restricted to authorized roles.
-- Do not enable development-only financial functionality in production.
+- Production dedicated salary account provisioning.
+- Actual external beneficiary bank transfers.
+- Production-ready salary payment confirmation and automated allocation through a live banking provider.
+
+The demo payment functionality is intended for development and testing, not as a replacement for real salary payments.
+
+## Project Structure
+
+```text
+PaySplit/
+│
+├── backend/
+│   └── app/
+│       ├── routers/
+│       ├── services/
+│       ├── models/
+│       └── main.py
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   ├── public/
+│   └── package.json
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+*The structure above is a simplified overview of the application.*
+
+## Author
+
+**Oluwatosin Deborah Alebiosu**
+
+GitHub: https://github.com/Tosinife
+
+## Project Purpose
+
+PaySplit was developed as a full-stack fintech project for the Talent Nation Build practical project assessment.
+
+The project demonstrates frontend development, backend API development, database integration, financial business logic, transaction processing and application deployment.

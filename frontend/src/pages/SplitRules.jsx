@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import {
   Plus,
@@ -29,11 +30,19 @@ const money = (minor = 0) =>
   }).format(Number(minor || 0) / 100)
 
 const emptyForm = {
+  ruleName: '',
   destination: '',
   allocationType: 'fixed',
   amount: '',
   priority: 1,
+  status: 'draft',
 }
+
+const isRuleActive = (rule) =>
+  rule.status ? rule.status === 'active' : Boolean(rule.is_active)
+
+const getRuleStatus = (rule) =>
+  rule.status || (rule.is_active ? 'active' : 'paused')
 
 export default function SplitRules() {
   const [rules, setRules] = useState([])
@@ -41,12 +50,14 @@ export default function SplitRules() {
   const [beneficiaries, setBeneficiaries] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [activating, setActivating] = useState(false)
   const [error, setError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingRule, setEditingRule] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [filter, setFilter] = useState('all')
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [activationTarget, setActivationTarget] = useState(null)
 
   async function loadData() {
     setLoading(true)
@@ -122,6 +133,7 @@ export default function SplitRules() {
     setEditingRule(rule)
 
     setForm({
+      ruleName: rule.rule_name || '',
       destination: `${rule.destination_type}:${destinationId}`,
       allocationType: rule.allocation_type || 'fixed',
       amount:
@@ -129,6 +141,7 @@ export default function SplitRules() {
           ? String(rule.percentage ?? '')
           : String(Number(rule.amount_minor || 0) / 100 || ''),
       priority: Number(rule.priority || 1),
+      status: getRuleStatus(rule),
     })
 
     setError('')
@@ -144,6 +157,11 @@ export default function SplitRules() {
   async function handleSave(event) {
     event.preventDefault()
     setError('')
+
+    if (!form.ruleName.trim()) {
+      setError('Please enter a name for this split rule.')
+      return
+    }
 
     if (!form.destination) {
       setError('Please select a destination.')
@@ -165,6 +183,15 @@ export default function SplitRules() {
       return
     }
 
+    if (
+      !Number.isInteger(Number(form.priority)) ||
+      Number(form.priority) < 1 ||
+      Number(form.priority) > 10
+    ) {
+      setError('Priority must be between 1 and 10.')
+      return
+    }
+
     const duplicate = rules.find((rule) => {
       if (editingRule && String(rule.id) === String(editingRule.id)) {
         return false
@@ -182,11 +209,15 @@ export default function SplitRules() {
     })
 
     if (duplicate) {
-      setError('This destination already has a split rule. Edit its existing rule instead.')
+      setError(
+        'This destination already has a split rule. Edit its existing rule instead.'
+      )
       return
     }
 
     const payload = {
+      rule_name: form.ruleName.trim(),
+      status: editingRule ? form.status : 'draft',
       destination_type: destinationType,
       wallet_id: destinationType === 'wallet' ? destinationId : null,
       beneficiary_id:
@@ -200,9 +231,6 @@ export default function SplitRules() {
         form.allocationType === 'percentage' ? amount : null,
       currency: 'NGN',
       priority: Number(form.priority),
-      is_active: editingRule
-        ? editingRule.is_active
-        : true,
     }
 
     try {
@@ -230,13 +258,23 @@ export default function SplitRules() {
   }
 
   async function toggleRule(rule) {
+    const currentStatus = getRuleStatus(rule)
+
+    // Draft rules require an in-app confirmation before activation.
+    if (currentStatus === 'draft') {
+      setActivationTarget(rule)
+      return
+    }
+
+    const nextStatus = currentStatus === 'active' ? 'paused' : 'active'
+
     try {
       setError('')
 
       await apiRequest(`/split-rules/${rule.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
-          is_active: !rule.is_active,
+          status: nextStatus,
         }),
       })
 
@@ -246,10 +284,33 @@ export default function SplitRules() {
     }
   }
 
+  async function confirmActivation() {
+    if (!activationTarget || activating) return
+
+    try {
+      setActivating(true)
+      setError('')
+
+      await apiRequest(`/split-rules/${activationTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: 'active',
+        }),
+      })
+
+      setActivationTarget(null)
+      await loadData()
+    } catch (err) {
+      setError(err.message || 'Could not activate split rule.')
+    } finally {
+      setActivating(false)
+    }
+  }
+
   function removeRule(rule) {
     setDeleteTarget({
       id: rule.id,
-      name: getDestinationName(rule),
+      name: rule.rule_name || getDestinationName(rule),
     })
   }
 
@@ -271,16 +332,27 @@ export default function SplitRules() {
     }
   }
 
-  const activeRules = rules.filter((rule) => rule.is_active)
-  const pausedRules = rules.filter((rule) => !rule.is_active)
+  const activeRules = rules.filter(isRuleActive)
+
+  const pausedRules = rules.filter(
+    (rule) => getRuleStatus(rule) === 'paused'
+  )
+
+  const draftRules = rules.filter(
+    (rule) => getRuleStatus(rule) === 'draft'
+  )
 
   const visibleRules = rules
     .filter((rule) => {
-      if (filter === 'active') return rule.is_active
-      if (filter === 'paused') return !rule.is_active
+      if (filter === 'active') return getRuleStatus(rule) === 'active'
+      if (filter === 'paused') return getRuleStatus(rule) === 'paused'
+      if (filter === 'draft') return getRuleStatus(rule) === 'draft'
       return true
     })
-    .sort((a, b) => Number(a.priority || 99) - Number(b.priority || 99))
+    .sort(
+      (a, b) =>
+        Number(a.priority || 99) - Number(b.priority || 99)
+    )
 
   const fixedTotal = activeRules
     .filter((rule) => rule.allocation_type === 'fixed')
@@ -398,7 +470,7 @@ export default function SplitRules() {
             </div>
 
             <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#EFEFEF] bg-[#F7F7F7] p-1">
-              {['all', 'active', 'paused'].map((item) => (
+              {['all', 'active', 'paused', 'draft'].map((item) => (
                 <button
                   key={item}
                   onClick={() => setFilter(item)}
@@ -446,6 +518,8 @@ export default function SplitRules() {
               {visibleRules.map((rule) => {
                 const isWallet = rule.destination_type === 'wallet'
                 const destinationName = getDestinationName(rule)
+                const status = getRuleStatus(rule)
+                const active = status === 'active'
 
                 return (
                   <div
@@ -460,21 +534,23 @@ export default function SplitRules() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-semibold text-[#111827]">
-                            {destinationName}
+                            {rule.rule_name || destinationName}
                           </h3>
                           <span
                             className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
-                              rule.is_active
+                              active
                                 ? 'bg-[#34C759]/12 text-[#238A3E]'
-                                : 'bg-[#FF9638]/15 text-[#B55900]'
+                                : status === 'draft'
+                                  ? 'bg-[#0088FF]/10 text-[#0088FF]'
+                                  : 'bg-[#FF9638]/15 text-[#B55900]'
                             }`}
                           >
-                            {rule.is_active ? 'Active' : 'Paused'}
+                            {status}
                           </span>
                         </div>
 
                         <p className="mt-1 text-xs capitalize text-[#767676]">
-                          {rule.destination_type} destination
+                          {rule.destination_type} destination: {destinationName}
                         </p>
 
                         <p className="mt-2 text-sm font-semibold text-[#111827]">
@@ -498,10 +574,22 @@ export default function SplitRules() {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => toggleRule(rule)}
-                          title={rule.is_active ? 'Pause rule' : 'Resume rule'}
+                          title={
+                            status === 'draft'
+                              ? 'Activate rule'
+                              : active
+                                ? 'Pause rule'
+                                : 'Resume rule'
+                          }
                           className="rounded-lg p-2.5 text-[#555555] transition hover:bg-[#FF9638]/12 hover:text-[#B55900]"
                         >
-                          {rule.is_active ? <Pause size={18} /> : <Play size={18} />}
+                          {status === 'draft' ? (
+                            <CheckCircle2 size={18} />
+                          ) : active ? (
+                            <Pause size={18} />
+                          ) : (
+                            <Play size={18} />
+                          )}
                         </button>
 
                         <button
@@ -566,6 +654,23 @@ export default function SplitRules() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-5">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#414141]">
+                  Rule name
+                </label>
+                <input
+                  required
+                  type="text"
+                  maxLength={80}
+                  value={form.ruleName}
+                  onChange={(event) =>
+                    setForm({ ...form, ruleName: event.target.value })
+                  }
+                  placeholder="e.g. Emergency Savings"
+                  className="w-full rounded-xl border border-[#EFEFEF] bg-[#FBFBFB] px-4 py-3 text-sm text-[#111827] outline-none transition placeholder:text-[#767676] focus:border-[#0088FF] focus:bg-white focus:ring-2 focus:ring-[#0088FF]/15"
+                />
+              </div>
+
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#414141]">
                   Destination
@@ -732,6 +837,11 @@ export default function SplitRules() {
                 <p className="mt-1">
                   This rule will run at priority {form.priority}.
                 </p>
+                <p className="mt-1">
+                  {editingRule && form.status !== 'draft'
+                    ? `Current status: ${form.status}.`
+                    : 'This rule will be saved as a Draft and will not run until activated.'}
+                </p>
               </div>
 
               <div className="flex justify-end gap-3 pt-2">
@@ -755,10 +865,64 @@ export default function SplitRules() {
                   {saving && (
                     <LoaderCircle size={16} className="animate-spin" />
                   )}
-                  {editingRule ? 'Save Changes' : 'Create Rule'}
+                  {editingRule ? 'Save Changes' : 'Save as Draft'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Activation confirmation dialog */}
+      {activationTarget && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#EFEFEF] bg-white p-6 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[#000000]">
+                Activate split rule?
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActivationTarget(null)}
+                disabled={activating}
+                className="rounded-lg p-2 text-[#767676] transition hover:bg-[#F7F7F7] hover:text-[#111827] disabled:opacity-60"
+                aria-label="Close confirmation"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <p className="text-xs leading-6 text-[#767676] sm:text-sm">
+              Are you sure you want to activate{' '}
+              <strong className="text-[#111827]">
+                {activationTarget.rule_name || getDestinationName(activationTarget)}
+              </strong>
+              ? This will make it eligible for automatic salary allocation
+              when payment conditions are met.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setActivationTarget(null)}
+                disabled={activating}
+                className="rounded-xl border border-[#EFEFEF] bg-white px-5 py-2.5 text-xs font-semibold text-[#555555] transition hover:bg-[#F7F7F7] disabled:opacity-60"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmActivation}
+                disabled={activating}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0088FF] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#007CE8] disabled:opacity-60"
+              >
+                {activating && (
+                  <LoaderCircle size={15} className="animate-spin" />
+                )}
+                {activating ? 'Activating...' : 'Confirm activation'}
+              </button>
+            </div>
           </div>
         </div>
       )}

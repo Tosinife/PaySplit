@@ -86,7 +86,7 @@ function DashboardHero() {
           </div>
 
           <p className="text-xs leading-5 text-white/90">
-            Welcome back to . Your financial overview is ready.
+            Welcome back to PaySplit. Your financial overview is ready.
           </p>
         </div>
 
